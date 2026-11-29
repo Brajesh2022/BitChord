@@ -173,8 +173,17 @@ code {
 .hero {
   position: relative;
   overflow: visible;
-  padding-top: 32px;
-  padding-bottom: 26px;
+  padding-top: calc(18px + env(safe-area-inset-top));
+  padding-bottom: 28px;
+}
+
+.hero-utility {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  min-height: 24px;
+  margin-bottom: 24px;
 }
 
 .hero-backdrop {
@@ -1403,8 +1412,13 @@ code {
   }
 
   .hero {
-    padding-top: 44px;
-    padding-bottom: 34px;
+    padding-top: calc(22px + env(safe-area-inset-top));
+    padding-bottom: 38px;
+  }
+
+  .hero-utility {
+    gap: 20px;
+    margin-bottom: 34px;
   }
 
   .hero-header {
