@@ -158,12 +158,13 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.dev.bitchord.tv"
-            resValue("string", "app_name", "BitChord TV")
+            applicationId = "com.brajesh.bitchord.tv.dev"
+            resValue("string", "app_name", "BitChord+ TV Dev")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "BitChord TV")
+            applicationId = "com.brajesh.bitchord.tv"
+            resValue("string", "app_name", "BitChord+ TV")
         }
     }
 
