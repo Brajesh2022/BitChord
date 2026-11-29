@@ -30,6 +30,7 @@
 }
 
 html {
+  color-scheme: dark;
   background-color: var(--bg);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -37,6 +38,7 @@ html {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
@@ -49,15 +51,35 @@ body {
   overflow-x: clip;
 }
 
+::selection {
+  background: rgba(250, 43, 67, 0.32);
+  color: #ffffff;
+}
+
 img {
   display: block;
   max-width: 100%;
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 
 button,
-a {
+a,
+summary {
   font: inherit;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+summary,
+.topbar,
+.spec-strip,
+.platform-menu,
+.lightbox {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 button {
@@ -74,6 +96,10 @@ code {
   background: rgba(255, 255, 255, 0.07);
   padding: 1px 6px;
   border-radius: 5px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 :focus-visible {
@@ -657,6 +683,7 @@ code {
   display: flex;
   align-items: stretch;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding-block: 14px;
@@ -795,6 +822,7 @@ code {
   align-items: stretch;
   gap: 14px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 6px;
@@ -813,11 +841,15 @@ code {
   overflow: hidden;
   border: 1px solid var(--hairline-subtle);
   background: #0c0c0c;
-  transition: border-color 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.14s ease;
 }
 
 .screenshot-card:hover {
   border-color: rgba(255, 255, 255, 0.22);
+}
+
+.screenshot-card:active {
+  transform: scale(0.985);
 }
 
 .screenshot-card img {
@@ -1208,6 +1240,10 @@ code {
 /* --------------------------------------------------------------------------
    Screenshot Lightbox (<dialog>)
    -------------------------------------------------------------------------- */
+.whats-new-section {
+  scroll-margin-top: 68px;
+}
+
 .lightbox {
   width: 100%;
   max-width: none;
@@ -1218,6 +1254,7 @@ code {
   border: none;
   background: transparent;
   color: var(--text-primary);
+  overscroll-behavior: contain;
 }
 
 .lightbox[open] {
@@ -1255,10 +1292,15 @@ code {
   border-radius: 50%;
   background: var(--surface-elevated);
   color: var(--text-primary);
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 .lightbox-close:hover {
   background: var(--surface-control);
+}
+
+.lightbox-close:active {
+  transform: scale(0.94);
 }
 
 .lightbox-stage {
@@ -1272,6 +1314,8 @@ code {
   justify-content: center;
   gap: 16px;
   padding-block: 12px;
+  touch-action: none;
+  overflow: hidden;
 }
 
 .lightbox-img {
@@ -1281,6 +1325,12 @@ code {
   height: auto;
   border-radius: var(--radius-lg);
   border: 1px solid var(--hairline);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.lightbox-img.is-dragging {
+  transition: none;
 }
 
 .lightbox-nav {
@@ -1294,10 +1344,15 @@ code {
   background: var(--surface-elevated);
   border: 1px solid var(--hairline-subtle);
   color: var(--text-primary);
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 .lightbox-nav:hover {
   background: var(--surface-control);
+}
+
+.lightbox-nav:active {
+  transform: scale(0.94);
 }
 
 .lightbox-caption {
@@ -1334,6 +1389,14 @@ code {
    Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (max-width: 560px) {
+  .platform-menu {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+  }
+
   .share-btn {
     width: 42px;
     padding: 0;

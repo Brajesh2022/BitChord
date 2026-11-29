@@ -393,16 +393,29 @@ function selectPlatform(platformId) {
   renderPlatformMenu();
 }
 
+function positionPlatformMenu() {
+  if (!state.menuOpen) return;
+  if (window.innerWidth <= 560) {
+    const rect = el.splitBtn.getBoundingClientRect();
+    const top = Math.min(rect.bottom + 8, window.innerHeight - 280);
+    el.menu.style.top = `${Math.max(12, top)}px`;
+  } else {
+    el.menu.style.top = '';
+  }
+}
+
 function openMenu() {
   state.menuOpen = true;
   el.menu.hidden = false;
   el.menuBtn.setAttribute('aria-expanded', 'true');
   renderPlatformMenu();
+  positionPlatformMenu();
 }
 
 function closeMenu() {
   state.menuOpen = false;
   el.menu.hidden = true;
+  el.menu.style.top = '';
   el.menuBtn.setAttribute('aria-expanded', 'false');
 }
 
@@ -595,16 +608,54 @@ function updateCarouselButtons() {
   el.carouselNext.disabled = scrollLeft + clientWidth >= scrollWidth - 4;
 }
 
-function openLightbox(index) {
+function preloadLightboxNeighbors(index) {
+  const count = screenshotCards.length;
+  for (const offset of [-1, 1]) {
+    const neighborCard = screenshotCards[(index + offset + count) % count];
+    const src = neighborCard?.querySelector('img')?.src;
+    if (src) {
+      const pre = new Image();
+      pre.src = src;
+    }
+  }
+}
+
+function setLightboxSlide(index, slideDir = 0) {
   state.lightboxIndex = (index + screenshotCards.length) % screenshotCards.length;
   const card = screenshotCards[state.lightboxIndex];
   const img = card.querySelector('img');
+
+  el.lightboxImg.classList.remove('is-dragging');
+  el.lightboxImg.style.transform = '';
+  el.lightboxImg.style.opacity = '';
+
+  if (slideDir !== 0) {
+    el.lightboxImg.classList.add('is-dragging');
+    el.lightboxImg.style.transform = `translate3d(${slideDir > 0 ? 36 : -36}px, 0, 0)`;
+    el.lightboxImg.style.opacity = '0.35';
+  }
+
   el.lightboxImg.src = img.src;
   el.lightboxImg.alt = img.alt;
   el.lightboxCaption.textContent = card.dataset.caption || '';
   el.lightboxCounter.textContent = `${state.lightboxIndex + 1} / ${screenshotCards.length}`;
 
+  if (slideDir !== 0) {
+    // Force reflow then animate smoothly to center
+    void el.lightboxImg.offsetWidth;
+    el.lightboxImg.classList.remove('is-dragging');
+    el.lightboxImg.style.transform = 'translate3d(0, 0, 0)';
+    el.lightboxImg.style.opacity = '1';
+  }
+
+  preloadLightboxNeighbors(state.lightboxIndex);
+}
+
+function openLightbox(index) {
+  setLightboxSlide(index, 0);
+
   if (!el.lightbox.open) {
+    document.documentElement.style.overflow = 'hidden';
     el.lightbox.showModal();
   }
 }
@@ -613,6 +664,94 @@ function closeLightbox() {
   if (el.lightbox.open) {
     el.lightbox.close();
   }
+}
+
+function setupLightboxGestures() {
+  const stage = el.lightbox.querySelector('.lightbox-stage');
+  if (!stage) return;
+
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let axis = null; // 'x' or 'y'
+  let dx = 0;
+  let dy = 0;
+  let activeTouch = false;
+
+  stage.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest('.lightbox-nav')) return;
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      startTime = Date.now();
+      axis = null;
+      dx = 0;
+      dy = 0;
+      activeTouch = true;
+      el.lightboxImg.classList.add('is-dragging');
+    },
+    { passive: true }
+  );
+
+  stage.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!activeTouch || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      dx = t.clientX - startX;
+      dy = t.clientY - startY;
+
+      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      }
+
+      if (axis === 'x') {
+        e.preventDefault();
+        el.lightboxImg.style.transform = `translate3d(${dx * 0.85}px, 0, 0)`;
+        el.lightboxImg.style.opacity = String(Math.max(0.5, 1 - Math.abs(dx) / 520));
+      } else if (axis === 'y' && dy > 0) {
+        e.preventDefault();
+        el.lightboxImg.style.transform = `translate3d(0, ${dy * 0.8}px, 0) scale(${Math.max(0.9, 1 - dy / 1000)})`;
+        el.lightboxImg.style.opacity = String(Math.max(0.35, 1 - dy / 340));
+      }
+    },
+    { passive: false }
+  );
+
+  const endSwipe = () => {
+    if (!activeTouch) return;
+    activeTouch = false;
+    el.lightboxImg.classList.remove('is-dragging');
+
+    const elapsed = Math.max(1, Date.now() - startTime);
+    const velocityX = Math.abs(dx) / elapsed;
+
+    if (axis === 'x' && (Math.abs(dx) > 48 || (Math.abs(dx) > 22 && velocityX > 0.35))) {
+      if (dx < 0) {
+        setLightboxSlide(state.lightboxIndex + 1, 1);
+      } else {
+        setLightboxSlide(state.lightboxIndex - 1, -1);
+      }
+      return;
+    }
+
+    if (axis === 'y' && dy > 90) {
+      el.lightboxImg.style.transform = '';
+      el.lightboxImg.style.opacity = '';
+      closeLightbox();
+      return;
+    }
+
+    // Snap cleanly back to rest
+    el.lightboxImg.style.transform = 'translate3d(0, 0, 0)';
+    el.lightboxImg.style.opacity = '1';
+  };
+
+  stage.addEventListener('touchend', endSwipe, { passive: true });
+  stage.addEventListener('touchcancel', endSwipe, { passive: true });
 }
 
 /* --------------------------------------------------------------------------
@@ -761,23 +900,39 @@ function bindEvents() {
     el.screenshotsTrack.scrollBy({ left: 280, behavior: 'smooth' });
   });
   el.screenshotsTrack?.addEventListener('scroll', updateCarouselButtons, { passive: true });
-  window.addEventListener('resize', updateCarouselButtons, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      updateCarouselButtons();
+      positionPlatformMenu();
+    },
+    { passive: true }
+  );
+  window.addEventListener('scroll', positionPlatformMenu, { passive: true });
   updateCarouselButtons();
 
-  // Screenshot lightbox
+  // Screenshot lightbox + touch swipe gestures
   screenshotCards.forEach((card, index) => {
     card.addEventListener('click', () => openLightbox(index));
   });
   el.lightboxClose.addEventListener('click', closeLightbox);
-  el.lightboxPrev.addEventListener('click', () => openLightbox(state.lightboxIndex - 1));
-  el.lightboxNext.addEventListener('click', () => openLightbox(state.lightboxIndex + 1));
+  el.lightboxPrev.addEventListener('click', () => setLightboxSlide(state.lightboxIndex - 1, -1));
+  el.lightboxNext.addEventListener('click', () => setLightboxSlide(state.lightboxIndex + 1, 1));
   el.lightbox.addEventListener('click', (e) => {
-    if (e.target === el.lightbox) closeLightbox();
+    if (e.target === el.lightbox || e.target.classList.contains('lightbox-stage')) {
+      closeLightbox();
+    }
+  });
+  el.lightbox.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    el.lightboxImg.style.transform = '';
+    el.lightboxImg.style.opacity = '';
   });
   el.lightbox.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') openLightbox(state.lightboxIndex - 1);
-    if (e.key === 'ArrowRight') openLightbox(state.lightboxIndex + 1);
+    if (e.key === 'ArrowLeft') setLightboxSlide(state.lightboxIndex - 1, -1);
+    if (e.key === 'ArrowRight') setLightboxSlide(state.lightboxIndex + 1, 1);
   });
+  setupLightboxGestures();
 }
 
 bindEvents();
