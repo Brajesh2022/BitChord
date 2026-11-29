@@ -56,8 +56,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -274,9 +276,13 @@ import com.music.bitchord.ui.components.BottomFadeScrim
 import com.music.bitchord.ui.components.TopFadeBlur
 import com.music.bitchord.ui.components.FloatingBarsTapGuard
 import com.music.bitchord.ui.components.BottomTab
+import com.music.bitchord.ui.components.CollapsibleBottomBarSlot
 import com.music.bitchord.ui.components.FLOATING_BAR_MAX_WIDTH
 import com.music.bitchord.ui.components.FloatingBottomBar
 import com.music.bitchord.ui.components.GlassNavBar
+import com.music.bitchord.ui.components.NAV_BAR_LIFT
+import com.music.bitchord.ui.components.floatingBarInsets
+import com.music.bitchord.ui.components.rememberBottomBarScrollConnection
 import com.music.bitchord.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
 import com.music.bitchord.ui.components.FrostedTopBar
 import com.music.bitchord.ui.components.LastfmLoginAlert
@@ -585,6 +591,9 @@ private fun BitChordApp(
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
     val navBarScroll = rememberFloatingTabBarScrollConnection()
+    // Scroll connection for hiding [FloatingBottomBar] on scroll down and
+    // showing it again on scroll up when Liquid Glass is off.
+    val bottomBarScroll = rememberBottomBarScrollConnection()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Explore loads the first time it's shown, not at launch beside Home.
     LaunchedEffect(selectedTab) {
@@ -3008,13 +3017,22 @@ private fun BitChordApp(
                 .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
         ) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
+                val currentDestination = when {
+                    visibleEntry != null -> AppDestination.Route(visibleEntry)
+                    detail != null -> AppDestination.Release(detail.browseId)
+                    else -> AppDestination.Tab(selectedTab)
+                }
+                LaunchedEffect(currentDestination.key, selectedMoodGenre, glassActive) {
+                    bottomBarScroll.show()
+                }
+                LaunchedEffect(scrolled, route, detail, selectedTab) {
+                    if (route == null && detail == null && !scrolled) {
+                        bottomBarScroll.show()
+                    }
+                }
                 AnimatedContent(
                     // Whatever is on top of the back stack — see [AppNavigator].
-                    targetState = when {
-                        visibleEntry != null -> AppDestination.Route(visibleEntry)
-                        detail != null -> AppDestination.Release(detail.browseId)
-                        else -> AppDestination.Tab(selectedTab)
-                    },
+                    targetState = currentDestination,
                     // A route's entry is copied when the release pages under it
                     // change, which is not a different page.
                     contentKey = { it.key },
@@ -3073,7 +3091,7 @@ private fun BitChordApp(
                                     // without each one having to know about it.
                                     .nestedScroll(navBarScroll)
                             } else {
-                                Modifier
+                                Modifier.nestedScroll(bottomBarScroll)
                             },
                         ),
                     label = "content",
@@ -4353,8 +4371,12 @@ private fun BitChordApp(
                 )
 
                 // Drawn before the bars so their own glass reads on top of it.
+                val bottomBarsStacked = player.song != null &&
+                    if (glassActive) !navBarScroll.isInline else !bottomBarScroll.isHidden
+                val bottomChromeVisible = glassActive || player.song != null || !bottomBarScroll.isHidden
                 BottomFadeScrim(
-                    withMiniPlayer = player.song != null,
+                    withMiniPlayer = bottomBarsStacked,
+                    visible = bottomChromeVisible,
                     // Not the wash: by the foot of the screen the page has finished
                     // easing out of it and into this, so this is what is actually
                     // under the tab bar.
@@ -4366,7 +4388,13 @@ private fun BitChordApp(
                 // guard to read at layout — never in composition, see the guard.
                 val floatingBarsHeight = remember { mutableIntStateOf(0) }
                 FloatingBarsTapGuard(
-                    barsHeight = { floatingBarsHeight.intValue },
+                    barsHeight = {
+                        if (!glassActive && player.song == null && queueNotice == null && bottomBarScroll.isHidden) {
+                            0
+                        } else {
+                            floatingBarsHeight.intValue
+                        }
+                    },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
 
@@ -4452,7 +4480,9 @@ private fun BitChordApp(
                         // already been bounded by the time it is applied.
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
-                        .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                        .onSizeChanged { floatingBarsHeight.intValue = it.height }
+                        .windowInsetsPadding(floatingBarInsets)
+                        .padding(bottom = NAV_BAR_LIFT),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     QueueActionNoticeHost(queueNotice)
@@ -4477,18 +4507,27 @@ private fun BitChordApp(
                             onBlockedControl = showHostOnlyNotice,
                             dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .zIndex(1f),
                             autoMixArtwork = miniArtwork,
                         )
-                        Spacer(Modifier.height(8.dp))
                     }
-                    FloatingBottomBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        hazeState = hazeState,
-                        onTabSelected = onTabSelected,
-                        onActiveTabTap = onActiveTabTap,
-                    )
+                    CollapsibleBottomBarSlot(
+                        visible = !bottomBarScroll.isHidden,
+                        topSpacing = if (player.song != null) 8.dp else 0.dp,
+                        reduceAnimation = reducePlayerMotion,
+                        modifier = Modifier.zIndex(0f),
+                    ) {
+                        FloatingBottomBar(
+                            tabs = tabs,
+                            selectedIndex = selectedTab,
+                            hazeState = hazeState,
+                            onTabSelected = onTabSelected,
+                            onActiveTabTap = onActiveTabTap,
+                            applyBottomInsets = false,
+                        )
+                    }
                 }
             }
 

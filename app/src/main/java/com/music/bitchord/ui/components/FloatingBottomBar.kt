@@ -2,6 +2,7 @@ package com.music.bitchord.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -41,14 +42,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -173,6 +179,149 @@ internal const val STRETCH = 0.16f
  */
 internal const val SQUASH = 0.5f
 
+private val BOTTOM_BAR_HIDE_THRESHOLD = 40.dp
+private val BOTTOM_BAR_SHOW_THRESHOLD = 24.dp
+private val COLLAPSE_SLIDE_EXTRA = 12.dp
+
+/**
+ * Tracks vertical page scroll to hide [FloatingBottomBar] on scroll down and
+ * show it again on scroll up.
+ *
+ * Uses [onPostScroll] so screens that cannot scroll down never hide the bar.
+ * When already hidden, upward unconsumed [available] scroll still reveals the
+ * bar so the user cannot get stuck if the list shrinks underneath.
+ */
+class BottomBarScrollConnection(
+    private val hideThresholdPx: Float,
+    private val showThresholdPx: Float,
+    initialHidden: Boolean = false,
+) : NestedScrollConnection {
+    var isHidden by mutableStateOf(initialHidden)
+        private set
+
+    private var accumulatedScroll = 0f
+
+    fun show() {
+        isHidden = false
+        accumulatedScroll = 0f
+    }
+
+    fun hide() {
+        isHidden = true
+        accumulatedScroll = 0f
+    }
+
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        val deltaY = when {
+            consumed.y != 0f -> {
+                if (abs(consumed.x) > abs(consumed.y)) return Offset.Zero
+                consumed.y
+            }
+            isHidden && available.y > 0f -> {
+                if (abs(available.x) > abs(available.y)) return Offset.Zero
+                available.y
+            }
+            else -> return Offset.Zero
+        }
+
+        if (abs(deltaY) < 0.5f) return Offset.Zero
+
+        if ((accumulatedScroll > 0f && deltaY < 0f) || (accumulatedScroll < 0f && deltaY > 0f)) {
+            accumulatedScroll = 0f
+        }
+        accumulatedScroll += deltaY
+
+        if (!isHidden && accumulatedScroll <= -hideThresholdPx) {
+            isHidden = true
+            accumulatedScroll = 0f
+        } else if (isHidden && accumulatedScroll >= showThresholdPx) {
+            isHidden = false
+            accumulatedScroll = 0f
+        }
+
+        return Offset.Zero
+    }
+}
+
+@Composable
+fun rememberBottomBarScrollConnection(
+    hideThreshold: Dp = BOTTOM_BAR_HIDE_THRESHOLD,
+    showThreshold: Dp = BOTTOM_BAR_SHOW_THRESHOLD,
+): BottomBarScrollConnection = with(LocalDensity.current) {
+    val hidePx = hideThreshold.toPx()
+    val showPx = showThreshold.toPx()
+    remember(hidePx, showPx) {
+        BottomBarScrollConnection(
+            hideThresholdPx = hidePx,
+            showThresholdPx = showPx,
+        )
+    }
+}
+
+/**
+ * Hosts [FloatingBottomBar] in a layout slot that collapses smoothly to zero
+ * height when hidden.
+ *
+ * Keeps the child mounted and measured at full height so the active tab
+ * indicator never resets on reappear, and skips placement once fully collapsed
+ * so hidden blur and touch targets cost nothing. Anything stacked above it
+ * moves in layout so dock coordinates and tap guards stay exact.
+ */
+@Composable
+fun CollapsibleBottomBarSlot(
+    visible: Boolean,
+    topSpacing: Dp,
+    reduceAnimation: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val progress = animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = if (reduceAnimation) {
+            snap()
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            )
+        },
+        visibilityThreshold = 0.001f,
+        label = "bottomBarVisibility",
+    )
+
+    Box(
+        modifier = modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val p = progress.value.coerceIn(0f, 1f)
+            if (p <= 0.001f) {
+                layout(placeable.width, 0) {}
+            } else {
+                val height = (placeable.height * p).roundToInt()
+                val slideDownPx = ((1f - p) * COLLAPSE_SLIDE_EXTRA.toPx()).roundToInt()
+                layout(placeable.width, height) {
+                    placeable.placeWithLayer(0, slideDownPx) {
+                        alpha = ((p - 0.12f) / 0.88f).coerceIn(0f, 1f)
+                        val scale = 0.94f + 0.06f * p
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                }
+            }
+        },
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (topSpacing > 0.dp) {
+                Spacer(Modifier.height(topSpacing))
+            }
+            content()
+        }
+    }
+}
+
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun FloatingBottomBar(
@@ -183,6 +332,8 @@ fun FloatingBottomBar(
     modifier: Modifier = Modifier,
     /** Called when the user taps the currently active tab (scroll-to-top). */
     onActiveTabTap: () -> Unit = {},
+    /** False when an outer container applies [floatingBarInsets] and [NAV_BAR_LIFT]. */
+    applyBottomInsets: Boolean = true,
 ) {
     val pillShape = RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surface
@@ -250,9 +401,16 @@ fun FloatingBottomBar(
 
     Box(
         modifier = modifier
-            .windowInsetsPadding(floatingBarInsets)
+            .then(
+                if (applyBottomInsets) {
+                    Modifier
+                        .windowInsetsPadding(floatingBarInsets)
+                        .padding(bottom = NAV_BAR_LIFT)
+                } else {
+                    Modifier
+                },
+            )
             .padding(horizontal = NAV_BAR_GUTTER)
-            .padding(bottom = NAV_BAR_LIFT)
             .fillMaxWidth()
             .clip(pillShape)
             .then(
