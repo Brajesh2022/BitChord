@@ -35,6 +35,8 @@ const state = {
 };
 
 const el = {
+  topbar: document.getElementById('topbar'),
+  heroHeader: document.querySelector('.hero-header'),
   splitBtn: document.getElementById('split-btn'),
   primaryBtn: document.getElementById('primary-download-btn'),
   primaryBtnIcon: document.getElementById('primary-btn-icon'),
@@ -655,17 +657,72 @@ function bindEvents() {
     });
   });
 
-  // Share button
-  el.shareBtn.addEventListener('click', async () => {
-    const shareData = {
-      title: 'BitChord+',
-      text: 'Download BitChord+ for Android, Android TV & Wear OS',
-      url: window.location.origin + window.location.pathname,
+  // Scroll-reveal topbar: hidden at top of page so hero isn't duplicated, revealed on scroll
+  function setupScrollHeader() {
+    if (!el.topbar) return;
+    const setVisible = (visible) => {
+      el.topbar.classList.toggle('is-visible', visible);
+      el.topbar.setAttribute('aria-hidden', String(!visible));
     };
+
+    if ('IntersectionObserver' in window && el.heroHeader) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          setVisible(!entry.isIntersecting && window.scrollY > 24);
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(el.heroHeader);
+    } else {
+      const onScroll = () => setVisible(window.scrollY > 120);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+  setupScrollHeader();
+
+  // Share button — shares with Banner image when supported (Android/mobile Web Share Level 2),
+  // falling back to URL share (with absolute og:image Banner card) or clipboard copy on desktop.
+  let cachedBannerFile = null;
+  async function getShareBannerFile() {
+    if (cachedBannerFile) return cachedBannerFile;
+    const res = await fetch('/assets/og-banner.jpg');
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    cachedBannerFile = new File([blob], 'BitChord-Banner.jpg', { type: 'image/jpeg' });
+    return cachedBannerFile;
+  }
+
+  el.shareBtn.addEventListener('click', async () => {
+    const shareUrl = window.location.origin + window.location.pathname;
+    const baseText = 'Download BitChord+ for Android, Android TV & Wear OS';
 
     if (navigator.share) {
       try {
-        await navigator.share(shareData);
+        let payload = {
+          title: 'BitChord+',
+          text: baseText,
+          url: shareUrl,
+        };
+
+        if (typeof navigator.canShare === 'function') {
+          try {
+            const bannerFile = await getShareBannerFile();
+            if (bannerFile && navigator.canShare({ files: [bannerFile] })) {
+              payload = {
+                title: 'BitChord+',
+                text: `${baseText}\n${shareUrl}`,
+                url: shareUrl,
+                files: [bannerFile],
+              };
+            }
+          } catch {
+            // Fall back cleanly to URL-only native share
+          }
+        }
+
+        await navigator.share(payload);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -673,14 +730,14 @@ function bindEvents() {
     }
 
     try {
-      await navigator.clipboard.writeText(shareData.url);
+      await navigator.clipboard.writeText(shareUrl);
       el.shareBtnLabel.textContent = 'Copied';
       showToast('Link copied to clipboard');
       window.setTimeout(() => {
         el.shareBtnLabel.textContent = 'Share';
       }, 2000);
     } catch {
-      showToast(shareData.url);
+      showToast(shareUrl);
     }
   });
 

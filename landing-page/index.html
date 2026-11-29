@@ -13,6 +13,7 @@
 
     <!-- Open Graph / Social Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="/" />
     <meta property="og:title" content="BitChord+ — Lossless YouTube Music Client" />
     <meta
       property="og:description"
@@ -34,7 +35,7 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar" aria-hidden="true">
       <div class="container topbar-inner">
         <a href="/" class="topbar-brand" aria-label="BitChord+ home">
           <img
@@ -157,7 +158,7 @@
                   </div>
                 </div>
 
-                <button type="button" id="share-btn" class="share-btn">
+                <button type="button" id="share-btn" class="share-btn" aria-label="Share BitChord+">
                   <svg
                     width="16"
                     height="16"
@@ -375,6 +376,22 @@
                 alt="BitChord+ Library screen showing listening minutes, Downloads, and Local Music"
                 width="1200"
                 height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card screenshot-card--banner"
+              data-index="6"
+              data-caption="BitChord+ — Synced lyrics, immersive Now Playing, and artist views"
+              aria-label="View showcase banner"
+            >
+              <img
+                src="/assets/banner.webp"
+                alt="BitChord+ showcase banner featuring synced lyrics, Now Playing, and artist view across three phones"
+                width="1920"
+                height="1080"
                 loading="lazy"
                 decoding="async"
               />
