@@ -11,13 +11,20 @@
 
 <br/>
 
+<a href="https://bitchord-plus.pages.dev">
+  <img src="https://img.shields.io/badge/Get_BitChord%2B-Download_for_Android_%2F_TV_%2F_Wear_OS-fa2b43?style=for-the-badge&logo=android&logoColor=white&labelColor=0d1117" alt="Get BitChord+ — Download for Android, Android TV & Wear OS" height="36" />
+</a>
+
+<br/>
+<br/>
+
 [![License](https://img.shields.io/github/license/Brajesh2022/BitChord?style=for-the-badge&labelColor=0d1117)](https://github.com/Brajesh2022/BitChord/blob/main/LICENSE)
 [![Upstream](https://img.shields.io/badge/Upstream-kushagrasinghx%2FBitChord-1f6feb?style=for-the-badge&labelColor=0d1117)](https://github.com/kushagrasinghx/BitChord)
 [![Actions](https://img.shields.io/github/actions/workflow/status/Brajesh2022/BitChord/sync-upstream.yml?label=Upstream%20Sync&style=for-the-badge&labelColor=0d1117)](https://github.com/Brajesh2022/BitChord/actions/workflows/sync-upstream.yml)
 
 <br/>
 
-[**What's Different**](#whats-different) · [**Branches & Sync**](#branches-and-sync) · [**Download**](#download) · [**Upstream Features**](#features) · [**License**](#license)
+[**Get App**](https://bitchord-plus.pages.dev) · [**What's Different**](#whats-different) · [**Branches & Sync**](#branches-and-sync) · [**Download**](#download) · [**Upstream Features**](#features) · [**License**](#license)
 
 </div>
 
@@ -126,7 +133,13 @@ Whenever you want to build a feature or fix that should also go as a PR to `kush
 
 <h1><a id="download"></a>Download</h1>
 
-Grab signed **BitChord+** APKs from the [Releases](https://github.com/Brajesh2022/BitChord/releases) page or the latest [Android Release APK](https://github.com/Brajesh2022/BitChord/actions/workflows/android.yml) workflow run. For official upstream builds, visit [kushagrasinghx/BitChord/releases](https://github.com/kushagrasinghx/BitChord/releases).
+<p>
+  <a href="https://bitchord-plus.pages.dev">
+    <img src="https://img.shields.io/badge/Get_BitChord%2B-bitchord--plus.pages.dev-fa2b43?style=for-the-badge&logo=android&logoColor=white&labelColor=0d1117" alt="Download BitChord+ from bitchord-plus.pages.dev" height="36" />
+  </a>
+</p>
+
+Visit the **[BitChord+ Download Page](https://bitchord-plus.pages.dev)** for one-tap Phone, Android TV, and Wear OS downloads with automatic update checks, or grab signed APKs directly from [GitHub Releases](https://github.com/Brajesh2022/BitChord/releases) / the latest [Android Release APK](https://github.com/Brajesh2022/BitChord/actions/workflows/android.yml) workflow run. For official upstream builds, visit [kushagrasinghx/BitChord/releases](https://github.com/kushagrasinghx/BitChord/releases).
 
 Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
 
