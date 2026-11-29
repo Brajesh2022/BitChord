@@ -98,7 +98,7 @@ export function getCheckSvg(size = 17) {
 }
 
 export function formatBytes(bytes) {
-  if (!bytes || !Number.isFinite(bytes)) return '—';
+  if (!bytes || !Number.isFinite(bytes)) return '--';
   const mb = bytes / (1024 * 1024);
   if (mb >= 100) return `${mb.toFixed(0)} MB`;
   return `${mb.toFixed(1)} MB`;

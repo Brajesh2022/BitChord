@@ -254,13 +254,13 @@ function createResetButton() {
 function renderSpecs() {
   const cfg = PLATFORMS[state.platform];
   const asset = getPlatformAsset(state.platform);
-  const sizeText = asset ? formatBytes(asset.size) : '—';
+  const sizeText = asset ? formatBytes(asset.size) : '--';
 
   el.specCompat.textContent = cfg.compat;
   el.specCompatSub.textContent = cfg.compatSub;
   el.specSize.textContent = sizeText;
   el.specSizeSub.textContent = state.platform === 'wear' ? 'Companion APK' : 'Universal APK';
-  el.infoSize.textContent = asset ? `${sizeText} (${cfg.shortLabel})` : '—';
+  el.infoSize.textContent = asset ? `${sizeText} (${cfg.shortLabel})` : '--';
 
   if (state.release) {
     el.specVersion.textContent = state.release.tag || 'Latest';
@@ -279,16 +279,16 @@ function renderSpecs() {
         a.textContent = `${state.release.tag} (${state.release.shortSha})`;
         el.infoBuild.appendChild(a);
       } else {
-        el.infoBuild.textContent = state.release.tag || '—';
+        el.infoBuild.textContent = state.release.tag || '--';
       }
     }
 
     const phoneAsset = getPlatformAsset('phone');
     const tvAsset = getPlatformAsset('tv');
     const wearAsset = getPlatformAsset('wear');
-    el.deviceSizePhone.textContent = phoneAsset ? formatBytes(phoneAsset.size) : '—';
-    el.deviceSizeTv.textContent = tvAsset ? formatBytes(tvAsset.size) : '—';
-    el.deviceSizeWear.textContent = wearAsset ? formatBytes(wearAsset.size) : '—';
+    el.deviceSizePhone.textContent = phoneAsset ? formatBytes(phoneAsset.size) : '--';
+    el.deviceSizeTv.textContent = tvAsset ? formatBytes(tvAsset.size) : '--';
+    el.deviceSizeWear.textContent = wearAsset ? formatBytes(wearAsset.size) : '--';
   }
 }
 
@@ -455,7 +455,7 @@ function triggerApkDownload(platformId = state.platform, explicitAsset = null) {
     state.downloading = false;
     renderSplitButton();
     renderPlatformMenu();
-    showToast(`Download started — ${asset.name}`);
+    showToast(`Download started: ${asset.name}`);
   }, DOWNLOAD_SPINNER_MS);
 }
 
@@ -470,7 +470,7 @@ async function maybeLoadDiffChangelog() {
   const toSha = state.release.commitSha;
 
   if (!fromSha || !toSha || fromSha.toLowerCase() === toSha.toLowerCase()) {
-    // Same commit SHA (e.g., manual rebuild) — show simple rebuild notice
+    // Same commit SHA (e.g., manual rebuild): show simple rebuild notice
     el.diffTitle.textContent = 'New build available since your last download';
     el.diffSub.textContent = `${saved.tag || 'Previous'} → ${state.release.tag}`;
     el.diffCommitList.textContent = '';
@@ -682,7 +682,7 @@ function bindEvents() {
   }
   setupScrollHeader();
 
-  // Share button — shares with Banner image when supported (Android/mobile Web Share Level 2),
+  // Share button: shares with Banner image when supported (Android/mobile Web Share Level 2),
   // falling back to URL share (with absolute og:image Banner card) or clipboard copy on desktop.
   let cachedBannerFile = null;
   async function getShareBannerFile() {
