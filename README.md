@@ -12,7 +12,7 @@
 <br/>
 
 <a href="https://bitchord-plus.pages.dev">
-  <img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Get BitChord+ for Android, Android TV & Wear OS" height="56" />
+  <img src="docs/get-on-android.svg" alt="Get BitChord+ for Android, Android TV & Wear OS" height="56" />
 </a>
 
 <br/>
@@ -135,7 +135,7 @@ Whenever you want to build a feature or fix that should also go as a PR to `kush
 
 <p>
   <a href="https://bitchord-plus.pages.dev">
-    <img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download BitChord+ from bitchord-plus.pages.dev" height="56" />
+    <img src="docs/get-on-android.svg" alt="Download BitChord+ from bitchord-plus.pages.dev" height="56" />
   </a>
 </p>
 
