@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <title>BitChord+ — Download for Android, Android TV &amp; Wear OS</title>
+    <meta
+      name="description"
+      content="Download signed BitChord+ APKs for Android, Android TV, and Wear OS. Open-source YouTube Music client with Hi-Res lossless audio, Automix, synced lyrics, and offline playback."
+    />
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BitChord+ — Lossless YouTube Music Client" />
+    <meta
+      property="og:description"
+      content="Download signed BitChord+ APKs for Android, Android TV, and Wear OS. Free &amp; open source under GPLv3."
+    />
+    <meta property="og:image" content="/assets/og-banner.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BitChord+ — Lossless YouTube Music Client" />
+    <meta
+      name="twitter:description"
+      content="Download signed BitChord+ APKs for Android, Android TV, and Wear OS."
+    />
+    <meta name="twitter:image" content="/assets/og-banner.jpg" />
+
+    <link rel="icon" type="image/png" href="/assets/icon.png" />
+    <link rel="apple-touch-icon" href="/assets/icon.png" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="/" class="topbar-brand" aria-label="BitChord+ home">
+          <img
+            src="/assets/icon.png"
+            alt=""
+            width="24"
+            height="24"
+            class="topbar-icon"
+          />
+          <span class="topbar-name">BitChord+</span>
+        </a>
+        <nav class="topbar-nav" aria-label="Primary links">
+          <a
+            href="https://github.com/Brajesh2022/BitChord/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="topbar-link"
+          >
+            Releases
+          </a>
+          <a
+            href="https://github.com/Brajesh2022/BitChord"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="topbar-link"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- App Store Header with muted Banner.webp editorial backdrop -->
+      <section class="hero" aria-labelledby="app-title">
+        <div class="hero-backdrop" aria-hidden="true">
+          <img
+            src="/assets/banner.webp"
+            alt=""
+            class="hero-backdrop-img"
+            decoding="async"
+            fetchpriority="low"
+          />
+          <div class="hero-backdrop-scrim"></div>
+        </div>
+
+        <div class="container hero-content">
+          <div class="hero-header">
+            <img
+              src="/assets/icon.png"
+              alt="BitChord+ app icon"
+              width="120"
+              height="120"
+              class="app-icon"
+              decoding="async"
+            />
+            <div class="hero-meta">
+              <h1 id="app-title" class="app-title">BitChord+</h1>
+              <p class="app-subtitle">
+                YouTube Music client with lossless audio &amp; synced lyrics.
+              </p>
+              <p class="app-price">Free · Open Source (GPLv3)</p>
+
+              <div class="action-row">
+                <div class="split-btn-wrap" id="download-control">
+                  <div class="split-btn" id="split-btn" data-state="ready">
+                    <button
+                      type="button"
+                      id="primary-download-btn"
+                      class="split-btn-main"
+                      aria-live="polite"
+                    >
+                      <span class="btn-icon" id="primary-btn-icon" aria-hidden="true"></span>
+                      <span class="btn-label" id="primary-btn-label">Download</span>
+                    </button>
+                    <span class="split-btn-divider" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      id="platform-menu-btn"
+                      class="split-btn-caret"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      aria-controls="platform-menu"
+                      aria-label="Choose platform or architecture"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div
+                    id="platform-menu"
+                    class="platform-menu"
+                    role="menu"
+                    aria-label="Download platforms"
+                    hidden
+                  >
+                    <div class="menu-section-label">Choose device</div>
+                    <div id="platform-menu-items" class="menu-list"></div>
+
+                    <div class="menu-divider" role="separator"></div>
+                    <details class="abi-disclosure" id="abi-disclosure">
+                      <summary class="abi-summary">
+                        <span>Other architectures</span>
+                        <span class="abi-summary-hint" id="abi-summary-hint">arm64, armv7, x86_64</span>
+                      </summary>
+                      <div id="abi-menu-items" class="abi-list"></div>
+                    </details>
+                  </div>
+                </div>
+
+                <button type="button" id="share-btn" class="share-btn">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 8 5-5 5 5" />
+                    <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                  </svg>
+                  <span id="share-btn-label">Share</span>
+                </button>
+              </div>
+
+              <!-- Returning-user status line (update available / downloaded build info) -->
+              <div id="status-row" class="status-row" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- App Store Horizontal Metadata Strip -->
+      <section class="spec-strip-section" aria-label="App specifications">
+        <div class="container">
+          <div class="spec-strip">
+            <div class="spec-item">
+              <span class="spec-label">Version</span>
+              <span class="spec-value" id="spec-version">—</span>
+              <span class="spec-sub" id="spec-sha">GitHub Release</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Size</span>
+              <span class="spec-value" id="spec-size">—</span>
+              <span class="spec-sub" id="spec-size-sub">Universal APK</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Category</span>
+              <span class="spec-value spec-value-icon" aria-label="Music">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </span>
+              <span class="spec-sub">Music</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Compatibility</span>
+              <span class="spec-value" id="spec-compat">Android 8+</span>
+              <span class="spec-sub" id="spec-compat-sub">Phone, TV &amp; Wear</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">License</span>
+              <span class="spec-value">GPLv3</span>
+              <span class="spec-sub">Open Source</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- App Screenshots Horizontal Carousel -->
+      <section class="section screenshots-section" aria-labelledby="preview-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="preview-heading" class="section-title">Preview</h2>
+            <div class="carousel-controls" aria-label="Screenshot navigation">
+              <button
+                type="button"
+                id="carousel-prev"
+                class="carousel-nav-btn"
+                aria-label="Scroll screenshots left"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="carousel-next"
+                class="carousel-nav-btn"
+                aria-label="Scroll screenshots right"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="screenshots-track" id="screenshots-track" role="region" aria-label="App screenshots">
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="0"
+              data-caption="Home — Top Picks, Recents, and Play All shelf queues"
+              aria-label="View screenshot 1: Home screen"
+            >
+              <img
+                src="/assets/screenshots/01_home.webp"
+                alt="BitChord+ Home screen showing Top Picks for You, Recents, and Play all button"
+                width="1200"
+                height="2134"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="1"
+              data-caption="Now Playing — Up to 24-bit/192 kHz Hi-Res Lossless with Automix"
+              aria-label="View screenshot 2: Hi-Res Lossless playback"
+            >
+              <img
+                src="/assets/screenshots/02_hires_lossless.webp"
+                alt="BitChord+ Now Playing screen showing FLAC 24-bit 192 kHz Hi-Res Lossless and Automix"
+                width="1200"
+                height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="2"
+              data-caption="Lyrics — Real-time word-synced lyrics with instant translation"
+              aria-label="View screenshot 3: Real-time synced lyrics"
+            >
+              <img
+                src="/assets/screenshots/03_live_lyrics.webp"
+                alt="BitChord+ synced lyrics screen with translation toggle"
+                width="1200"
+                height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="3"
+              data-caption="Explore — Curated moods and genres for every moment"
+              aria-label="View screenshot 4: Explore moods"
+            >
+              <img
+                src="/assets/screenshots/04_explore_moods.webp"
+                alt="BitChord+ Explore screen with Chill, Commute, Energize, Focus, and Gaming moods"
+                width="1200"
+                height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="4"
+              data-caption="Radio — Supermix, Discover Mix, and Replay Mix tuned to your taste"
+              aria-label="View screenshot 5: Personal radio mixes"
+            >
+              <img
+                src="/assets/screenshots/05_personal_radio.webp"
+                alt="BitChord+ Radio screen featuring My Supermix, Discover Mix, and Replay Mix"
+                width="1200"
+                height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <button
+              type="button"
+              class="screenshot-card"
+              data-index="5"
+              data-caption="Library — Listening stats, offline downloads, and local music"
+              aria-label="View screenshot 6: Library and offline downloads"
+            >
+              <img
+                src="/assets/screenshots/06_library_offline.webp"
+                alt="BitChord+ Library screen showing listening minutes, Downloads, and Local Music"
+                width="1200"
+                height="2134"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </div>
+
+          <!-- Supported Devices Accordion (App Store style) -->
+          <details class="devices-accordion" id="devices-accordion">
+            <summary class="devices-summary">
+              <span class="devices-summary-left">
+                <span class="device-icons" aria-hidden="true" id="device-strip-icons"></span>
+                <span class="devices-label">Android, Android TV, Wear OS</span>
+              </span>
+              <svg
+                class="devices-chevron"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="devices-body" id="devices-body">
+              <div class="device-row">
+                <div class="device-row-info">
+                  <span class="device-row-title">Android Phone &amp; Tablet</span>
+                  <span class="device-row-meta">Android 8.0+ (API 26) · <code>com.brajesh.bitchord</code></span>
+                </div>
+                <div class="device-row-actions">
+                  <span class="device-row-size" id="device-size-phone">—</span>
+                  <button type="button" class="text-action-btn" data-quick-download="phone">
+                    Download
+                  </button>
+                </div>
+              </div>
+              <div class="device-row">
+                <div class="device-row-info">
+                  <span class="device-row-title">Android TV</span>
+                  <span class="device-row-meta">Android TV 8.0+ (API 26) · <code>com.brajesh.bitchord.tv</code></span>
+                </div>
+                <div class="device-row-actions">
+                  <span class="device-row-size" id="device-size-tv">—</span>
+                  <button type="button" class="text-action-btn" data-quick-download="tv">
+                    Download
+                  </button>
+                </div>
+              </div>
+              <div class="device-row">
+                <div class="device-row-info">
+                  <span class="device-row-title">Wear OS</span>
+                  <span class="device-row-meta">Wear OS 3.0+ (API 30) · Signed with the same release key for phone pairing</span>
+                </div>
+                <div class="device-row-actions">
+                  <span class="device-row-size" id="device-size-wear">—</span>
+                  <button type="button" class="text-action-btn" data-quick-download="wear">
+                    Download
+                  </button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- What's New & Returning-User Diff Changelog -->
+      <section class="section whats-new-section" id="whats-new" aria-labelledby="whats-new-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="whats-new-heading" class="section-title">What's New</h2>
+            <a
+              href="https://github.com/Brajesh2022/BitChord/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="section-link"
+              id="version-history-link"
+            >
+              Version History
+            </a>
+          </div>
+
+          <div class="release-submeta">
+            <span id="release-version-meta">Checking latest release…</span>
+            <span id="release-date-meta"></span>
+          </div>
+
+          <!-- Diff Changelog between saved cookie SHA and latest GitHub SHA -->
+          <div id="diff-changelog" class="diff-changelog" hidden>
+            <div class="diff-changelog-head">
+              <div>
+                <h3 class="diff-changelog-title" id="diff-changelog-title">
+                  Changes since your last download
+                </h3>
+                <p class="diff-changelog-sub" id="diff-changelog-sub"></p>
+              </div>
+              <a
+                id="diff-compare-link"
+                href="https://github.com/Brajesh2022/BitChord/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="section-link"
+                hidden
+              >
+                Full diff
+              </a>
+            </div>
+            <ul id="diff-commit-list" class="diff-commit-list"></ul>
+          </div>
+
+          <div id="release-notes" class="release-notes">
+            <p class="muted-note">Loading release notes from GitHub…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- App Description (App Store editorial copy with expandable 'more') -->
+      <section class="section about-section" aria-labelledby="about-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="about-heading" class="section-title">About</h2>
+          </div>
+
+          <div class="about-copy" id="about-copy">
+            <p>
+              BitChord+ is a personal GPLv3 fork of
+              <a
+                href="https://github.com/kushagrasinghx/BitChord"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-link"
+              >BitChord</a>,
+              an independent YouTube Music client focused on lossless audio, live lyrics, and offline listening. It uses its own package ID so it installs side-by-side alongside official BitChord builds.
+            </p>
+
+            <ul class="feature-list">
+              <li>
+                <strong>BitChord+ additions:</strong> Tap any track in Quick Picks, Recents, or Home song shelves to queue the entire shelf, plus a Play all header button and daily automated upstream sync.
+              </li>
+              <li>
+                <strong>Hi-Res Lossless &amp; Automix:</strong> Stream up to 24-bit/192 kHz FLAC through configured module sources, with gapless playback, true crossfade (0–12s), Automix beat-matched transitions, and bit-perfect USB DAC output.
+              </li>
+              <li class="about-extra" hidden>
+                <strong>Word-synced lyrics &amp; canvas:</strong> Real-time syllable lyrics with translations from multiple providers alongside animated album canvas and artwork-driven theming.
+              </li>
+              <li class="about-extra" hidden>
+                <strong>Offline &amp; local music:</strong> Download tracks with embedded metadata, browse local device storage, and connect Google, Spotify, Last.fm, ListenBrainz, or Discord Rich Presence.
+              </li>
+              <li class="about-extra" hidden>
+                <strong>Sideloading note:</strong> All APKs are signed and published directly via GitHub Releases. Installing requires enabling “Install unknown apps” for your browser in Android settings.
+              </li>
+            </ul>
+
+            <button
+              type="button"
+              id="about-toggle-btn"
+              class="more-btn"
+              aria-expanded="false"
+            >
+              more
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- App Store Information Spec Table -->
+      <section class="section info-section" aria-labelledby="info-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="info-heading" class="section-title">Information</h2>
+          </div>
+
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>Developer</dt>
+              <dd>
+                <a
+                  href="https://github.com/Brajesh2022"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >Brajesh2022</a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Upstream</dt>
+              <dd>
+                <a
+                  href="https://github.com/kushagrasinghx/BitChord"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >kushagrasinghx/BitChord</a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Package ID</dt>
+              <dd><code>com.brajesh.bitchord</code> · <code>.tv</code></dd>
+            </div>
+            <div class="info-row">
+              <dt>Size</dt>
+              <dd id="info-size">—</dd>
+            </div>
+            <div class="info-row">
+              <dt>Compatibility</dt>
+              <dd>Android 8.0+, Android TV 8.0+, Wear OS 3.0+</dd>
+            </div>
+            <div class="info-row">
+              <dt>License</dt>
+              <dd>
+                <a
+                  href="https://github.com/Brajesh2022/BitChord/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >GNU GPLv3</a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Source Code</dt>
+              <dd>
+                <a
+                  href="https://github.com/Brajesh2022/BitChord"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >github.com/Brajesh2022/BitChord</a>
+              </dd>
+            </div>
+            <div class="info-row">
+              <dt>Latest Build</dt>
+              <dd id="info-build">—</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="/assets/logo.png"
+            alt="BitChord"
+            width="76"
+            height="22"
+            class="footer-logo"
+          />
+          <p class="footer-note">
+            BitChord+ is an independent GPLv3 fork of BitChord. Not affiliated with Google LLC or YouTube Music.
+          </p>
+        </div>
+        <div class="footer-links">
+          <a
+            href="https://github.com/Brajesh2022/BitChord/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Releases</a>
+          <a
+            href="https://github.com/Brajesh2022/BitChord"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub</a>
+          <a
+            href="https://github.com/kushagrasinghx/BitChord"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Upstream</a>
+          <a
+            href="https://github.com/Brajesh2022/BitChord/blob/main/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GPLv3</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Screenshot Lightbox -->
+    <dialog id="lightbox" class="lightbox" aria-label="Screenshot preview">
+      <div class="lightbox-bar">
+        <span id="lightbox-counter" class="lightbox-counter">1 / 6</span>
+        <button
+          type="button"
+          id="lightbox-close"
+          class="lightbox-close"
+          aria-label="Close preview"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button
+          type="button"
+          id="lightbox-prev"
+          class="lightbox-nav lightbox-prev"
+          aria-label="Previous screenshot"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+        <button
+          type="button"
+          id="lightbox-next"
+          class="lightbox-nav lightbox-next"
+          aria-label="Next screenshot"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </dialog>
+
+    <!-- Non-intrusive toast notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>
