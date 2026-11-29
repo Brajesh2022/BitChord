@@ -70,11 +70,14 @@ jobs:
         if-no-files-found: error
 
     - name: Publish Signed GitHub Release
-      if: ${{ secrets.KEYSTORE_BASE64 != '' }}
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
+        if [ ! -f keystore.properties ]; then
+          echo "Skipping GitHub Release: no signing keystore configured."
+          exit 0
+        fi
         VER=$(sed -n 's/^extra\["bitchordVersionName"\] = "\(.*\)"/\1/p' build.gradle.kts | head -n 1)
         SUFFIX=$(sed -n 's/^extra\["bitchordBetaSuffix"\] = "\(.*\)"/\1/p' build.gradle.kts | head -n 1)
         if [ -n "$SUFFIX" ]; then
