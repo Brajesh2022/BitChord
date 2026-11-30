@@ -663,6 +663,9 @@
     <string name="open_playlist">Открыть плейлист</string>
     <string name="pin">Закрепить</string>
     <string name="unpin">Открепить</string>
+    <string name="pin_to_top">Закрепить вверху</string>
+    <string name="move_up">Переместить вверх</string>
+    <string name="move_down">Переместить вниз</string>
     <string name="rename">Переименовать</string>
     <string name="downloading">Загрузка</string>
     <string name="delete_playlist">Удалить плейлист</string>

@@ -619,6 +619,9 @@
     <string name="open_playlist">Buka playlist</string>
     <string name="pin">Sematkan</string>
     <string name="unpin">Lepas sematan</string>
+    <string name="pin_to_top">Sematkan ke atas</string>
+    <string name="move_up">Pindah ke atas</string>
+    <string name="move_down">Pindah ke bawah</string>
     <string name="rename">Ganti nama</string>
     <string name="downloading">Mengunduh</string>
     <string name="delete_playlist">Hapus playlist</string>

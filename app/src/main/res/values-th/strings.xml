@@ -648,6 +648,9 @@
     <string name="open_playlist">เปิดเพลย์ลิสต์</string>
     <string name="pin">ปักหมุด</string>
     <string name="unpin">ยกเลิกปักหมุด</string>
+    <string name="pin_to_top">ปักหมุดไว้ด้านบน</string>
+    <string name="move_up">เลื่อนขึ้น</string>
+    <string name="move_down">เลื่อนลง</string>
     <string name="rename">เปลี่ยนชื่อ</string>
     <string name="downloading">กำลังดาวน์โหลด</string>
     <string name="delete_playlist">ลบเพลย์ลิสต์</string>

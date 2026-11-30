@@ -638,6 +638,9 @@
     <string name="open_playlist">Playlist öffnen</string>
     <string name="pin">Anheften</string>
     <string name="unpin">Lösen</string>
+    <string name="pin_to_top">Ganz oben anheften</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
     <string name="rename">Umbenennen</string>
     <string name="downloading">Wird heruntergeladen</string>
     <string name="delete_playlist">Playlist löschen</string>

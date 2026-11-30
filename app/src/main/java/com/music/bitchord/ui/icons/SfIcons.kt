@@ -8,10 +8,12 @@ import androidx.compose.ui.unit.dp
 import com.composables.sfsymbols.SfSymbols
 import com.composables.sfsymbols.monochrome.SFApplewatch
 import com.composables.sfsymbols.monochrome.SFArchivebox
+import com.composables.sfsymbols.monochrome.SFArrowDown
 import com.composables.sfsymbols.monochrome.SFArrowDownCircle
 import com.composables.sfsymbols.monochrome.SFArrowDownDocument
 import com.composables.sfsymbols.monochrome.SFArrowRightCircle
 import com.composables.sfsymbols.monochrome.SFArrowTrianglehead2Clockwise
+import com.composables.sfsymbols.monochrome.SFArrowUp
 import com.composables.sfsymbols.monochrome.SFArrowUpArrowDown
 import com.composables.sfsymbols.monochrome.SFArrowUpCircle
 import com.composables.sfsymbols.monochrome.SFArrowUpDocument
@@ -211,6 +213,8 @@ object SfIcons {
     // ---- Menus ----
     val AddToPlaylist: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTextBadgePlus) }
     val Album: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSquareStack) }
+    val ArrowDown: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowDown) }
+    val ArrowUp: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowUp) }
     val Artist: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicMicrophone) }
     val Bug: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLadybug) }
     val Close: ImageVector by lazy { bold(SfSymbols.Monochrome.SFXmark) }

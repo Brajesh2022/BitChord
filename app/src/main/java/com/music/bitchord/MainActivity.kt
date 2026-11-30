@@ -257,10 +257,16 @@ import com.music.bitchord.ui.components.ReorderPlaylistPage
 import com.music.bitchord.ui.components.LongPressOrigin
 import com.music.bitchord.ui.components.MenuAnchor
 import com.music.bitchord.ui.components.menuAnchor
+import com.music.bitchord.data.model.orderHomeShelves
 import com.music.bitchord.ui.components.IosMenuPopover
+import com.music.bitchord.ui.components.IosMenuRow
+import com.music.bitchord.ui.components.IosMenuSeparator
 import com.music.bitchord.ui.components.SongActionsMenu
 import com.music.bitchord.ui.components.HeldContextMenu
 import com.music.bitchord.ui.components.HeldItem
+import com.music.bitchord.ui.icons.SfIcons
+import com.music.bitchord.ui.screens.localizeShelfSubtitle
+import com.music.bitchord.ui.screens.localizeShelfTitle
 import androidx.media3.session.MediaController
 import com.music.bitchord.playback.QualityUpgrade
 import com.music.bitchord.playback.rememberMediaController
@@ -813,6 +819,13 @@ private fun BitChordApp(
         browseMenuAnchor = MenuAnchor.consume()
         browseRenameInSheet = false
         browseActions = target
+    }
+    val pinnedHomeShelves by AppSettings.pinnedHomeShelves.collectAsStateWithLifecycle()
+    var shelfActions by remember { mutableStateOf<HomeShelfHeaderTarget?>(null) }
+    var shelfMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
+    val openShelfHeaderMenu: (HomeShelf, String, Boolean) -> Unit = { shelf, canonicalKey, isPinned ->
+        shelfMenuOrigin = LongPressOrigin.consume()
+        shelfActions = HomeShelfHeaderTarget(shelf, canonicalKey, isPinned)
     }
     val autoplay by AppSettings.autoplay.collectAsStateWithLifecycle()
     val partyState by ListenTogether.state.collectAsStateWithLifecycle()
@@ -3616,6 +3629,10 @@ private fun BitChordApp(
                                         )
                                     }
                                 },
+                                pinnedShelves = pinnedHomeShelves,
+                                onShelfHeaderMenu = openShelfHeaderMenu,
+                                onReorderPinnedShelves = AppSettings::reorderPinnedHomeShelves,
+                                reduceAnimation = reducePlayerMotion,
                             )
                             TAB_EXPLORE -> selectedMoodGenre?.let { category ->
                                 MoodGenrePlaylistsScreen(
@@ -4487,7 +4504,8 @@ private fun BitChordApp(
         Isolated {
             val pageMenuUp =
                 (songActions != null && songMenuOrigin == null && !(menuFromPlayer && playerRaised)) ||
-                    (browseActions != null && browseMenuOrigin == null && !browseRenameInSheet)
+                    (browseActions != null && browseMenuOrigin == null && !browseRenameInSheet) ||
+                    (shelfActions != null && shelfMenuOrigin == null)
             LaunchedEffect(pageMenuUp, reduceDynamicBlur) {
                 if (pageMenuUp && !reduceDynamicBlur && isGlassSupported()) {
                     pageBackdrop.capture()
@@ -5650,6 +5668,138 @@ private fun BitChordApp(
             }
         }
 
+        // ---- Home shelf header actions (pin / unpin / reorder) ----
+        Isolated {
+            val haptics = rememberHaptics()
+            val shelfMenuBody: @Composable (HomeShelfHeaderTarget) -> Unit = { target ->
+                val visibleShelves = (visibleHomeState as? UiState.Success)?.data.orEmpty()
+                val visiblePinned = remember(visibleShelves, pinnedHomeShelves) {
+                    orderHomeShelves(visibleShelves, pinnedHomeShelves)
+                        .filter { it.isPinned }
+                        .map { it.canonicalKey }
+                }
+                val pinnedIndex = visiblePinned.indexOf(target.canonicalKey)
+                val canMoveUp = target.isPinned && pinnedIndex > 0
+                val canMoveDown = target.isPinned && pinnedIndex in 0 until visiblePinned.lastIndex
+
+                if (!target.isPinned) {
+                    IosMenuRow(
+                        label = stringResource(R.string.pin_to_top),
+                        icon = SfIcons.Pin,
+                        onClick = {
+                            haptics.play(Haptic.ToggleOn)
+                            AppSettings.pinHomeShelf(target.canonicalKey)
+                            shelfActions = null
+                        },
+                    )
+                } else {
+                    IosMenuRow(
+                        label = stringResource(R.string.unpin),
+                        icon = SfIcons.Pin,
+                        onClick = {
+                            haptics.play(Haptic.ToggleOff)
+                            AppSettings.unpinHomeShelf(target.canonicalKey)
+                            shelfActions = null
+                        },
+                    )
+                    if (canMoveUp || canMoveDown) {
+                        IosMenuSeparator()
+                    }
+                    if (canMoveUp) {
+                        IosMenuRow(
+                            label = stringResource(R.string.move_up),
+                            icon = SfIcons.ArrowUp,
+                            onClick = {
+                                val reordered = visiblePinned.toMutableList().apply {
+                                    add(pinnedIndex - 1, removeAt(pinnedIndex))
+                                }
+                                haptics.play(Haptic.Select)
+                                AppSettings.reorderPinnedHomeShelves(reordered)
+                                shelfActions = null
+                            },
+                        )
+                    }
+                    if (canMoveDown) {
+                        IosMenuRow(
+                            label = stringResource(R.string.move_down),
+                            icon = SfIcons.ArrowDown,
+                            onClick = {
+                                val reordered = visiblePinned.toMutableList().apply {
+                                    add(pinnedIndex + 1, removeAt(pinnedIndex))
+                                }
+                                haptics.play(Haptic.Select)
+                                AppSettings.reorderPinnedHomeShelves(reordered)
+                                shelfActions = null
+                            },
+                        )
+                    }
+                }
+            }
+
+            HeldContextMenu(
+                item = shelfActions,
+                held = shelfMenuOrigin,
+                hazeState = hazeState,
+                onDismiss = { shelfActions = null },
+                onPreviewClick = null,
+                preview = { target ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (target.isPinned) {
+                                    Icon(
+                                        imageVector = BitChordIcons.Pin,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    Spacer(Modifier.width(5.dp))
+                                }
+                                Text(
+                                    text = localizeShelfTitle(target.shelf.title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            val displaySubtitle = localizeShelfSubtitle(target.shelf.subtitle)
+                            if (displaySubtitle.isNotBlank()) {
+                                Text(
+                                    text = displaySubtitle,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { target ->
+                shelfMenuBody(target)
+            }
+            IosMenuPopover(
+                item = shelfActions?.takeIf { shelfMenuOrigin == null },
+                anchor = null,
+                onDismiss = { shelfActions = null },
+                backdrop = pageBackdrop,
+                hazeState = hazeState,
+            ) { target ->
+                shelfMenuBody(target)
+            }
+            LaunchedEffect(shelfActions == null) {
+                if (shelfActions == null) {
+                    shelfMenuOrigin = null
+                }
+            }
+        }
+
         // ---- Welcome (once; under the sign-in WebView it can open) ----
         // There from the first frame, so no way in; on the way out it drops
         // like a dismissed sheet onto the app it was standing in front of.
@@ -6297,7 +6447,7 @@ private fun BitChordApp(
                 // A download can be asked for from the player or from either
                 // menu, and each is a window of its own over this one. Drawn
                 // here, the alert opened behind whichever it was.
-                inOwnWindow = playerRaised || songActions != null || browseActions != null,
+                inOwnWindow = playerRaised || songActions != null || browseActions != null || shelfActions != null,
             )
         }
 
@@ -6669,3 +6819,9 @@ private suspend fun LazyListState.scrollToTopEased() {
 
 /** Safely converts a nullable Float to non-null, defaulting to 0f for null. */
 private fun Float?.orZero(): Float = this ?: 0f
+
+private data class HomeShelfHeaderTarget(
+    val shelf: HomeShelf,
+    val canonicalKey: String,
+    val isPinned: Boolean,
+)

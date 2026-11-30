@@ -75,6 +75,11 @@ object LongPressOrigin {
         recordedAt = System.nanoTime()
     }
 
+    /** Records bounds for a held element rendered via a custom preview composable. */
+    internal fun recordBounds(bounds: Rect) {
+        record(HeldItem(bounds))
+    }
+
     /** The item this opening was a hold on, or null when it wasn't a hold. */
     fun consume(): HeldItem? {
         val item = held?.takeIf { System.nanoTime() - recordedAt < FRESH_NANOS }

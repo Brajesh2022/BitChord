@@ -64,7 +64,9 @@ import androidx.compose.material.icons.rounded.Storage
 import com.music.bitchord.ui.icons.BitChordIcons
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.CARD_ART_PX
+import com.music.bitchord.data.model.CANONICAL_RECENTS_KEY
 import com.music.bitchord.data.model.HomeShelf
+import com.music.bitchord.data.model.OrderedHomeShelf
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
@@ -72,8 +74,13 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.TopPick
 import com.music.bitchord.data.model.TopPickMood
 import com.music.bitchord.data.model.UiState
+import com.music.bitchord.data.model.isRecentsShelf
+import com.music.bitchord.data.model.moodShelfInsertIndex
+import com.music.bitchord.data.model.normalizePinnedHomeShelfKey
+import com.music.bitchord.data.model.orderHomeShelves
 import java.util.Locale
 import com.music.bitchord.data.model.artworkAt
+import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.RowMoreButton
@@ -93,7 +100,6 @@ import com.music.bitchord.ui.player.MeshPalette
 /** How far the Listen now heading and feed sit above the shared top inset. */
 private val HOME_TITLE_LIFT = 28.dp
 
-private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
 
 private fun List<ShelfItem>.playingItemMatcher(song: Song?): (ShelfItem) -> Boolean {
@@ -155,7 +161,29 @@ fun HomeScreen(
     artworkMotion: Boolean = true,
     /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
+    /** Canonical keys of Home shelves pinned to the top, in display order. */
+    pinnedShelves: List<String> = emptyList(),
+    /** Called when a user long-presses (or right-clicks on desktop) a shelf header. */
+    onShelfHeaderMenu: ((HomeShelf, String, Boolean) -> Unit)? = null,
+    /** Called with the reordered visible canonical pinned keys when drag-reorder completes. */
+    onReorderPinnedShelves: ((List<String>) -> Unit)? = null,
+    /** Mirrors the app's Reduce animation preference for drag lift and swap motion. */
+    reduceAnimation: Boolean = false,
 ) {
+    val haptics = rememberHaptics()
+    val dragController = rememberHomePinnedShelfDrag(
+        listState = listState,
+        pinnedShelves = pinnedShelves,
+        onReorderPinnedShelves = onReorderPinnedShelves,
+        haptics = haptics,
+    )
+    val effectivePinned = dragController.effectivePinnedKeys(pinnedShelves)
+    val orderedShelves = remember(state, effectivePinned) {
+        val loaded = (state as? UiState.Success)?.data.orEmpty()
+        orderHomeShelves(loaded, effectivePinned)
+    }
+    dragController.visiblePinnedShelves = orderedShelves.filter { it.isPinned }
+
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
     CompositionLocalProvider(
@@ -224,11 +252,14 @@ fun HomeScreen(
                     MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
                 is UiState.Success -> {
-                    if (recentlyPlayedLoading) {
-                        recentlyPlayedSkeleton()
-                    }
                     itemsIndexedShelves(
-                        shelves = state.data,
+                        shelves = orderedShelves,
+                        effectivePinned = effectivePinned,
+                        recentlyPlayedLoading = recentlyPlayedLoading,
+                        dragController = dragController,
+                        haptics = haptics,
+                        reduceAnimation = reduceAnimation,
+                        onShelfHeaderMenu = onShelfHeaderMenu,
                         onMoodClick = onMoodClick,
                         onMoodsShowAll = onMoodsShowAll,
                         onItemClick = onItemClick,
@@ -267,7 +298,13 @@ fun HomeScreen(
 
 /** Recents mirrors the artist page's top-tracks pager; other shelves use square cards. */
 private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
-    shelves: List<HomeShelf>,
+    shelves: List<OrderedHomeShelf>,
+    effectivePinned: List<String>,
+    recentlyPlayedLoading: Boolean,
+    dragController: HomePinnedShelfDrag,
+    haptics: com.music.bitchord.ui.haptics.Haptics,
+    reduceAnimation: Boolean,
+    onShelfHeaderMenu: ((HomeShelf, String, Boolean) -> Unit)?,
     onItemClick: (ShelfItem, String) -> Unit,
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
@@ -275,24 +312,92 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     onMoodClick: ((TopPickMood, String) -> Unit)? = null,
     onMoodsShowAll: () -> Unit = {},
 ) {
-    shelves.forEachIndexed { index, shelf ->
-        // Find Your Mood follows the lead shelf, as on Apple Music's Home.
-        if (index == 1 && onMoodClick != null) {
-            item(key = "find-your-mood") { FindYourMoodShelf(onMoodClick, onMoodsShowAll) }
+    val pinnedCount = shelves.count { it.isPinned }
+    val canDragReorder = pinnedCount >= 2 && dragController.onCommitOrder != null
+    val moodInsertIndex = moodShelfInsertIndex(shelves.size, pinnedCount)
+
+    val recentsAlreadyPresent = shelves.any { it.shelf.isRecentsShelf() }
+    val recentsPinSlot = if (recentlyPlayedLoading && !recentsAlreadyPresent) {
+        effectivePinned.map(::normalizePinnedHomeShelfKey).indexOf(CANONICAL_RECENTS_KEY)
+    } else {
+        -1
+    }
+    var recentSkeletonEmitted = false
+    fun emitRecentSkeletonOnce() {
+        if (recentlyPlayedLoading && !recentsAlreadyPresent && !recentSkeletonEmitted) {
+            recentSkeletonEmitted = true
+            recentlyPlayedSkeleton()
         }
-        item(key = shelf.title + index) {
+    }
+
+    if (pinnedCount == 0) {
+        emitRecentSkeletonOnce()
+    }
+
+    shelves.forEachIndexed { index, ordered ->
+        if (recentsPinSlot >= 0 && ordered.isPinned) {
+            val slot = effectivePinned.indexOf(ordered.canonicalKey)
+            if (slot > recentsPinSlot) {
+                emitRecentSkeletonOnce()
+            }
+        }
+
+        // Find Your Mood follows the pinned block (or the lead shelf when nothing is pinned).
+        if (index == moodInsertIndex) {
+            if (onMoodClick != null) {
+                item(key = "find-your-mood") { FindYourMoodShelf(onMoodClick, onMoodsShowAll) }
+            }
+            emitRecentSkeletonOnce()
+        }
+
+        item(key = ordered.itemKey) {
+            val shelf = ordered.shelf
+            val isArmed = dragController.armedItemKey == ordered.itemKey
+            val isDragging = dragController.draggedItemKey == ordered.itemKey
+            val isLifted = isArmed || isDragging
+
+            val baseModifier = if (isDragging || reduceAnimation) {
+                Modifier
+            } else {
+                Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+            }
+            val motionModifier = baseModifier.liftedShelfMotion(
+                lifted = isLifted,
+                dragging = isDragging,
+                offsetY = dragController.dragOffsetY,
+                reduceAnimation = reduceAnimation,
+            )
+            val surfaceModifier = Modifier.liftedShelfSurface(
+                lifted = isLifted,
+                reduceAnimation = reduceAnimation,
+            )
+            val headerModifier = Modifier.homeShelfHeaderGestures(
+                itemKey = ordered.itemKey,
+                pinnable = ordered.pinnable,
+                isPinned = ordered.isPinned,
+                canDragReorder = canDragReorder,
+                dragController = dragController,
+                haptics = haptics,
+                onOpenMenu = onShelfHeaderMenu?.let { callback ->
+                    { callback(shelf, ordered.canonicalKey, ordered.isPinned) }
+                },
+            )
+
             val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
             // Listen again and Quick picks are lists on the web player, as
             // Recents is here: one pager for all three.
-            if (shelf.layout == ShelfLayout.LIST ||
-                (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true))
-            ) {
+            if (shelf.layout == ShelfLayout.LIST || shelf.isRecentsShelf()) {
                 RecentShelf(
                     shelf = shelf,
                     onItemClick = openItem,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
+                    isPinned = ordered.isPinned,
+                    pinHighlighted = isLifted,
+                    headerModifier = headerModifier,
+                    itemModifier = motionModifier,
+                    surfaceModifier = surfaceModifier,
                 )
             } else {
                 Shelf(
@@ -301,10 +406,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
+                    isPinned = ordered.isPinned,
+                    pinHighlighted = isLifted,
+                    headerModifier = headerModifier,
+                    itemModifier = motionModifier,
+                    surfaceModifier = surfaceModifier,
                 )
             }
         }
     }
+
+    if (moodInsertIndex == shelves.size && shelves.isNotEmpty() && onMoodClick != null) {
+        item(key = "find-your-mood") { FindYourMoodShelf(onMoodClick, onMoodsShowAll) }
+    }
+    emitRecentSkeletonOnce()
 }
 
 /** The same four-rows-per-page treatment used by an artist's Top songs. */
@@ -315,26 +430,43 @@ private fun RecentShelf(
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
     isPlaying: Boolean,
+    isPinned: Boolean = false,
+    pinHighlighted: Boolean = false,
+    headerModifier: Modifier = Modifier,
+    itemModifier: Modifier = Modifier,
+    surfaceModifier: Modifier = Modifier,
 ) {
-    Column(Modifier.padding(bottom = 26.dp)) {
-        RecentSectionHeader(title = localizeShelfTitle(shelf.title), subtitle = localizeShelfSubtitle(shelf.subtitle))
-        val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
-        BoxWithConstraints {
-            val columnWidth = trackColumnWidth(maxWidth)
-            ShelfRow(
-                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(shelf.items.chunked(RECENT_TRACKS_PER_COLUMN)) { column ->
-                    Column(Modifier.width(columnWidth)) {
-                        column.forEach { item ->
-                            RecentTrackRow(
-                                item = item,
-                                onClick = { onItemClick(item) },
-                                onLongPress = onItemLongPress?.let { { it(item) } },
-                                isCurrent = isCurrentItem(item),
-                                isPlaying = isCurrentItem(item) && isPlaying,
-                            )
+    Box(modifier = itemModifier.padding(bottom = 14.dp)) {
+        Column(
+            modifier = surfaceModifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+        ) {
+            RecentSectionHeader(
+                title = localizeShelfTitle(shelf.title),
+                subtitle = localizeShelfSubtitle(shelf.subtitle),
+                isPinned = isPinned,
+                pinHighlighted = pinHighlighted,
+                headerModifier = headerModifier,
+            )
+            val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+            BoxWithConstraints {
+                val columnWidth = trackColumnWidth(maxWidth)
+                ShelfRow(
+                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(shelf.items.chunked(RECENT_TRACKS_PER_COLUMN)) { column ->
+                        Column(Modifier.width(columnWidth)) {
+                            column.forEach { item ->
+                                RecentTrackRow(
+                                    item = item,
+                                    onClick = { onItemClick(item) },
+                                    onLongPress = onItemLongPress?.let { { it(item) } },
+                                    isCurrent = isCurrentItem(item),
+                                    isPlaying = isCurrentItem(item) && isPlaying,
+                                )
+                            }
                         }
                     }
                 }
@@ -344,18 +476,23 @@ private fun RecentShelf(
 }
 
 @Composable
-private fun RecentSectionHeader(title: String, subtitle: String) {
+private fun RecentSectionHeader(
+    title: String,
+    subtitle: String,
+    isPinned: Boolean = false,
+    pinHighlighted: Boolean = false,
+    headerModifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
-            .fillMaxWidth(),
+        modifier = headerModifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+        ShelfTitleWithPin(
+            title = title,
+            isPinned = isPinned,
+            pinHighlighted = pinHighlighted,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         if (subtitle.isNotBlank()) {
             Text(
@@ -510,22 +647,28 @@ private const val LOGO_ASPECT = 730f / 484f
  * Home and Explore never pass it, so their heading is unchanged.
  */
 @Composable
-internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() -> Unit)? = null) {
+internal fun SectionHeader(
+    title: String,
+    subtitle: String = "",
+    onShowAll: (() -> Unit)? = null,
+    isPinned: Boolean = false,
+    pinHighlighted: Boolean = false,
+    headerModifier: Modifier = Modifier,
+) {
     val displayTitle = localizeShelfTitle(title)
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
-        modifier = Modifier
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp)
-            .fillMaxWidth(),
+        modifier = headerModifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = displayTitle,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+            ShelfTitleWithPin(
+                title = displayTitle,
+                isPinned = isPinned,
+                pinHighlighted = pinHighlighted,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             if (displaySubtitle.isNotBlank()) {
                 Text(
@@ -550,7 +693,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
     }
 }
 @Composable
-internal fun localizeShelfTitle(title: String): String {
+fun localizeShelfTitle(title: String): String {
     val trimmed = title.trim()
     return when {
         trimmed.equals("Recents", ignoreCase = true) ||
@@ -657,7 +800,7 @@ internal fun localizeShelfTitle(title: String): String {
     }
 }
 @Composable
-internal fun localizeShelfSubtitle(subtitle: String): String {
+fun localizeShelfSubtitle(subtitle: String): String {
     val trimmed = subtitle.trim()
     return when {
         trimmed.equals("TOP TUNES RIGHT NOW", ignoreCase = true) ||
@@ -735,32 +878,49 @@ internal fun Shelf(
     leadingCard: (@Composable () -> Unit)? = null,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
+    isPinned: Boolean = false,
+    pinHighlighted: Boolean = false,
+    headerModifier: Modifier = Modifier,
+    itemModifier: Modifier = Modifier,
+    surfaceModifier: Modifier = Modifier,
 ) {
-    Column(Modifier.padding(bottom = 26.dp)) {
-        SectionHeader(shelf.title, shelf.subtitle)
-        val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
-        ShelfRow(
-            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+    Box(modifier = itemModifier.padding(bottom = 14.dp)) {
+        Column(
+            modifier = surfaceModifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
         ) {
-            leadingCard?.let { card -> item(key = "leading") { card() } }
-            items(shelf.items) { item ->
-                if (shelf.layout == ShelfLayout.VIDEO) {
-                    VideoShelfCard(
-                        item = item,
-                        onClick = { onItemClick(item) },
-                        onLongPress = onItemLongPress?.let { { it(item) } },
-                        isCurrent = isCurrentItem(item),
-                        isPlaying = isCurrentItem(item) && isPlaying,
-                    )
-                } else {
-                    ShelfCard(
-                        item = item,
-                        onClick = { onItemClick(item) },
-                        onLongPress = onItemLongPress?.let { { it(item) } },
-                        isCurrent = isCurrentItem(item),
-                        isPlaying = isCurrentItem(item) && isPlaying,
-                    )
+            SectionHeader(
+                title = shelf.title,
+                subtitle = shelf.subtitle,
+                isPinned = isPinned,
+                pinHighlighted = pinHighlighted,
+                headerModifier = headerModifier,
+            )
+            val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+            ShelfRow(
+                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                leadingCard?.let { card -> item(key = "leading") { card() } }
+                items(shelf.items) { item ->
+                    if (shelf.layout == ShelfLayout.VIDEO) {
+                        VideoShelfCard(
+                            item = item,
+                            onClick = { onItemClick(item) },
+                            onLongPress = onItemLongPress?.let { { it(item) } },
+                            isCurrent = isCurrentItem(item),
+                            isPlaying = isCurrentItem(item) && isPlaying,
+                        )
+                    } else {
+                        ShelfCard(
+                            item = item,
+                            onClick = { onItemClick(item) },
+                            onLongPress = onItemLongPress?.let { { it(item) } },
+                            isCurrent = isCurrentItem(item),
+                            isPlaying = isCurrentItem(item) && isPlaying,
+                        )
+                    }
                 }
             }
         }
