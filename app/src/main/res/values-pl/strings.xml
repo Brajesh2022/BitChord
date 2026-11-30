@@ -589,6 +589,9 @@
     <string name="open_playlist">Otwórz playlistę</string>
     <string name="pin">Przypnij</string>
     <string name="unpin">Odepnij</string>
+    <string name="pin_to_top">Przypnij na górze</string>
+    <string name="move_up">Przenieś w górę</string>
+    <string name="move_down">Przenieś w dół</string>
     <string name="rename">Zmień nazwę</string>
     <string name="downloading">Pobieranie</string>
     <string name="delete_playlist">Usuń playlistę</string>

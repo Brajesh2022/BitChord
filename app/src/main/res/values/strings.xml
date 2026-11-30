@@ -919,6 +919,9 @@
     <string name="open_playlist">Open playlist</string>
     <string name="pin">Pin</string>
     <string name="unpin">Unpin</string>
+    <string name="pin_to_top">Pin to top</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="rename">Rename</string>
     <string name="downloading">Downloading</string>
     <string name="delete_playlist">Delete playlist</string>

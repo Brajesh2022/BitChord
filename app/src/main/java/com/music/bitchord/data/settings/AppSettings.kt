@@ -10,6 +10,11 @@ import android.net.NetworkCapabilities
 import androidx.media3.common.Player
 import com.music.bitchord.BuildConfig
 import com.music.bitchord.auth.AuthStore
+import com.music.bitchord.data.model.decodePinnedHomeShelves
+import com.music.bitchord.data.model.encodePinnedHomeShelves
+import com.music.bitchord.data.model.pinHomeShelf as pinHomeShelfOrder
+import com.music.bitchord.data.model.reorderPinnedHomeShelves as reorderPinnedHomeShelfOrder
+import com.music.bitchord.data.model.unpinHomeShelf as unpinHomeShelfOrder
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
 import com.music.bitchord.data.canvas.SpotifyToken
 import com.music.bitchord.data.innertube.StreamResolver
@@ -792,6 +797,9 @@ object AppSettings {
     /** How many playlists [pinnedPlaylists] can hold at once. */
     const val MAX_PINNED_PLAYLISTS = 5
 
+    /** Canonical keys of Home screen sections pinned to the top, in display order. */
+    val pinnedHomeShelves = MutableStateFlow<List<String>>(emptyList())
+
     // ── Scrobbling ──────────────────────────────────────────────────────
 
     /** One release gate shared by the settings UI and the playback service. */
@@ -1014,6 +1022,11 @@ object AppSettings {
         readAll()
     }
 
+    internal fun initPrefsForTesting(testPrefs: SharedPreferences) {
+        prefs = testPrefs
+        readAll()
+    }
+
     /**
      * Credentials ([SECRETS]) live in [authStore]'s encrypted file, not this
      * one: this file is in Android's Auto Backup, so a scrobbler session key or
@@ -1036,9 +1049,12 @@ object AppSettings {
         prefs.edit().apply { stale.forEach { remove(it) } }.apply()
     }
 
-    private fun secret(key: String): String = authStore.settingSecret(key).orEmpty()
+    private fun secret(key: String): String =
+        if (this::authStore.isInitialized) authStore.settingSecret(key).orEmpty() else ""
 
-    private fun putSecret(key: String, value: String) = authStore.setSettingSecret(key, value)
+    private fun putSecret(key: String, value: String) {
+        if (this::authStore.isInitialized) authStore.setSettingSecret(key, value)
+    }
 
     private fun readAll() {
         migrateSingleQuality()
@@ -1201,12 +1217,12 @@ object AppSettings {
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
-        webdavPassword.value = authStore.webdavPassword.orEmpty()
+        webdavPassword.value = if (this::authStore.isInitialized) authStore.webdavPassword.orEmpty() else ""
         smbHost.value = prefs.getString(KEY_SMB_HOST, "").orEmpty()
         smbShare.value = prefs.getString(KEY_SMB_SHARE, "").orEmpty()
         smbBasePath.value = prefs.getString(KEY_SMB_BASE_PATH, "").orEmpty()
         smbUsername.value = prefs.getString(KEY_SMB_USERNAME, "").orEmpty()
-        smbPassword.value = authStore.smbPassword.orEmpty()
+        smbPassword.value = if (this::authStore.isInitialized) authStore.smbPassword.orEmpty() else ""
         com.music.bitchord.data.smb.SmbAuth.update(
             smbHost.value,
             smbShare.value,
@@ -1220,7 +1236,8 @@ object AppSettings {
             webdavPassword.value,
         )
         pinnedPlaylists.value = readPinnedPlaylists()
-        discordToken.value = authStore.discordToken.orEmpty()
+        pinnedHomeShelves.value = decodePinnedHomeShelves(prefs.getString(KEY_PINNED_HOME_SHELVES, null))
+        discordToken.value = if (this::authStore.isInitialized) authStore.discordToken.orEmpty() else ""
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
         discordAvatar.value = prefs.getString(KEY_DISCORD_AVATAR, "").orEmpty()
@@ -2276,6 +2293,43 @@ object AppSettings {
         return browseId in updated
     }
 
+    /** Pins [shelfKeyOrTitle] to the top (index 0) of the Home feed. */
+    fun pinHomeShelf(shelfKeyOrTitle: String) {
+        updatePinnedHomeShelves(pinHomeShelfOrder(pinnedHomeShelves.value, shelfKeyOrTitle))
+    }
+
+    /** Removes [shelfKeyOrTitle] from Home feed pins. */
+    fun unpinHomeShelf(shelfKeyOrTitle: String) {
+        updatePinnedHomeShelves(unpinHomeShelfOrder(pinnedHomeShelves.value, shelfKeyOrTitle))
+    }
+
+    /** Toggles pin state for [shelfKeyOrTitle] and returns true if pinned afterwards. */
+    fun togglePinnedHomeShelf(shelfKeyOrTitle: String): Boolean {
+        val current = pinnedHomeShelves.value
+        val next = unpinHomeShelfOrder(current, shelfKeyOrTitle)
+        return if (next.size < current.size) {
+            updatePinnedHomeShelves(next)
+            false
+        } else {
+            val pinned = pinHomeShelfOrder(current, shelfKeyOrTitle)
+            updatePinnedHomeShelves(pinned)
+            pinned.size > current.size || pinned != current
+        }
+    }
+
+    /** Persists a manually reordered subset of visible pinned Home shelves. */
+    fun reorderPinnedHomeShelves(visibleOrderedKeys: List<String>) {
+        updatePinnedHomeShelves(reorderPinnedHomeShelfOrder(pinnedHomeShelves.value, visibleOrderedKeys))
+    }
+
+    private fun updatePinnedHomeShelves(updated: List<String>) {
+        if (updated == pinnedHomeShelves.value) return
+        pinnedHomeShelves.value = updated
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_PINNED_HOME_SHELVES, encodePinnedHomeShelves(updated)).apply()
+        }
+    }
+
     private fun readDetailSongSorts(): Map<String, SongSort> =
         prefs.getString(KEY_DETAIL_SONG_SORTS, null)
             ?.split(",")
@@ -2512,6 +2566,7 @@ object AppSettings {
     private const val KEY_SMB_BASE_PATH = "smb_base_path"
     private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_PINNED_HOME_SHELVES = "pinned_home_shelves"
 
     private const val KEY_LASTFM_ENABLED = "lastfm_enabled"
     private const val KEY_LASTFM_USERNAME = "lastfm_username"

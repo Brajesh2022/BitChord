@@ -619,6 +619,9 @@
     <string name="open_playlist">プレイリストを開く</string>
     <string name="pin">ピン留め</string>
     <string name="unpin">ピン留めを解除</string>
+    <string name="pin_to_top">先頭にピン留め</string>
+    <string name="move_up">上へ移動</string>
+    <string name="move_down">下へ移動</string>
     <string name="rename">名前を変更</string>
     <string name="downloading">ダウンロード中</string>
     <string name="delete_playlist">プレイリストを削除</string>

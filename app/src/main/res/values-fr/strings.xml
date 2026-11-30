@@ -639,6 +639,9 @@
     <string name="open_playlist">Ouvrir la playlist</string>
     <string name="pin">Épingler</string>
     <string name="unpin">Désépingler</string>
+    <string name="pin_to_top">Épingler en haut</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
     <string name="rename">Renommer</string>
     <string name="downloading">Téléchargement</string>
     <string name="delete_playlist">Supprimer la playlist</string>

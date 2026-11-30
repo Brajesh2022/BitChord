@@ -668,6 +668,9 @@
     <string name="open_playlist">Mở danh sách phát</string>
     <string name="pin">Ghim</string>
     <string name="unpin">Bỏ ghim</string>
+    <string name="pin_to_top">Ghim lên đầu</string>
+    <string name="move_up">Chuyển lên</string>
+    <string name="move_down">Chuyển xuống</string>
     <string name="rename">Đổi tên</string>
     <string name="downloading">Đang tải xuống</string>
     <string name="delete_playlist">Xóa danh sách phát</string>

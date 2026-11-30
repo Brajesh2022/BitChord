@@ -686,6 +686,9 @@
     <string name="open_playlist">Apri playlist</string>
     <string name="pin">Fissa</string>
     <string name="unpin">Rimuovi fissaggio</string>
+    <string name="pin_to_top">Fissa in alto</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
     <string name="rename">Rinomina</string>
     <string name="downloading">Download in corso</string>
     <string name="delete_playlist">Elimina playlist</string>

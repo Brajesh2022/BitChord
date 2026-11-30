@@ -858,6 +858,9 @@
     <string name="open_playlist">재생목록 열기</string>
     <string name="pin">고정</string>
     <string name="unpin">고정 해제</string>
+    <string name="pin_to_top">맨 위에 고정</string>
+    <string name="move_up">위로 이동</string>
+    <string name="move_down">아래로 이동</string>
     <string name="rename">이름 변경</string>
     <string name="downloading">다운로드 중</string>
     <string name="delete_playlist">재생목록 삭제</string>
