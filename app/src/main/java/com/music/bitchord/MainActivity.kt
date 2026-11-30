@@ -229,6 +229,8 @@ import com.music.bitchord.playback.fromAutoplay
 import com.music.bitchord.playback.hasYouTubeOriginal
 import com.music.bitchord.playback.loadAutoplayTracks
 import com.music.bitchord.playback.playSongs
+import com.music.bitchord.playback.buildPlaybackQueue
+import com.music.bitchord.playback.toPlayableSong
 import com.music.bitchord.playback.BoundedQueuePlanner
 import com.music.bitchord.playback.playBoundedContext
 import com.music.bitchord.playback.contextEntryKey
@@ -987,6 +989,9 @@ private fun BitChordApp(
     val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
     val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
     val lyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
+    val hasCustomLyrics by viewModel.hasCustomLyrics.collectAsStateWithLifecycle()
+    val usingCustomLyrics by viewModel.usingCustomLyrics.collectAsStateWithLifecycle()
+    val customLyricsRaw by viewModel.customLyricsRaw.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
     val searchSuggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val searchLoadingMore by viewModel.searchLoadingMore.collectAsStateWithLifecycle()
@@ -2167,17 +2172,7 @@ private fun BitChordApp(
      * credit belongs in the field the player, mini player and everything
      * downstream read.
      */
-    val shelfSong: (ShelfItem) -> Song? = { item ->
-        item.videoId?.let { videoId ->
-            Song(
-                videoId = videoId,
-                title = item.title,
-                artist = InnertubeParser.artistFromSubtitle(item.subtitle),
-                thumbnailUrl = item.thumbnailUrl,
-                isVideo = item.isVideo,
-            )
-        }
-    }
+    val shelfSong: (ShelfItem) -> Song? = { item -> item.toPlayableSong() }
 
     /**
      * Holding a card on a feed whose shelves mix tracks with collections —
@@ -2934,6 +2929,13 @@ private fun BitChordApp(
             lyricsSource = lyricsSource,
             lyricsProviderStates = lyricsProviderStates,
             onSelectLyricsProvider = viewModel::selectLyricsProvider,
+            hasCustomLyrics = hasCustomLyrics,
+            usingCustomLyrics = usingCustomLyrics,
+            customLyricsRaw = customLyricsRaw,
+            onSelectCustomLyrics = viewModel::selectCustomLyrics,
+            onSaveCustomLyrics = viewModel::saveCustomLyrics,
+            onDeleteCustomLyrics = viewModel::deleteCustomLyrics,
+            providerLyricsText = viewModel::providerLyricsText,
             lyricsUnavailable = lyricsChecked && lyrics.isNullOrEmpty(),
             lyricsOffsetOpen = showLyricsOffset,
             onDismissLyricsOffset = { showLyricsOffset = false },
@@ -3595,6 +3597,20 @@ private fun BitChordApp(
                                             subtitle = item.subtitle,
                                             thumbnailUrl = item.thumbnailUrl,
                                         )
+                                    }
+                                },
+                                onPlayShelf = { shelf, tappedItem ->
+                                    val queue = shelf.buildPlaybackQueue(tappedItem)
+                                    if (queue != null) {
+                                        playFrom(
+                                            queue.songs,
+                                            queue.startIndex,
+                                            QueueSource(shelf.title, PlaybackSourceType.HOME),
+                                        )
+                                    } else if (tappedItem != null) {
+                                        shelfSong(tappedItem)?.let { song ->
+                                            playRadio(song, QueueSource(shelf.title, PlaybackSourceType.HOME))
+                                        }
                                     }
                                 },
                                 onItemLongPress = onShelfLongPress,

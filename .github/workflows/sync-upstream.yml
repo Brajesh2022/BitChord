@@ -1,0 +1,215 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM_REPO: https://github.com/kushagrasinghx/BitChord.git
+      UPSTREAM_BRANCH: main
+      MIRROR_BRANCH: upstream-main
+      TARGET_BRANCH: main
+      SYNC_BRANCH: sync/upstream-main
+      CONFLICT_ISSUE_PREFIX: "Upstream sync needs manual action:"
+      GH_TOKEN: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
+      HAS_SYNC_PAT: ${{ secrets.SYNC_PAT != '' }}
+
+    steps:
+      - name: Checkout fork main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream main and update mirror branch
+        id: fetch
+        run: |
+          git remote add upstream "$UPSTREAM_REPO"
+          git fetch upstream "$UPSTREAM_BRANCH"
+          git fetch origin "$MIRROR_BRANCH" 2>/dev/null || true
+
+          UPSTREAM_SHA=$(git rev-parse --short "upstream/$UPSTREAM_BRANCH")
+          UPSTREAM_FULL=$(git rev-parse "upstream/$UPSTREAM_BRANCH")
+          MIRROR_FULL=$(git rev-parse "origin/$MIRROR_BRANCH" 2>/dev/null || echo "")
+
+          if [ "$UPSTREAM_FULL" != "$MIRROR_FULL" ]; then
+            MIRROR_WORKFLOW_CHANGED=""
+            if [ -n "$MIRROR_FULL" ]; then
+              MIRROR_WORKFLOW_CHANGED=$(git diff --name-only "$MIRROR_FULL..upstream/$UPSTREAM_BRANCH" -- .github/workflows/ || true)
+            fi
+            if [ -n "$MIRROR_WORKFLOW_CHANGED" ] && [ "$HAS_SYNC_PAT" != "true" ]; then
+              echo "Skipping automatic push to $MIRROR_BRANCH because upstream modified workflow files and SYNC_PAT is not set."
+              echo "mirror_blocked=true" >> "$GITHUB_OUTPUT"
+            else
+              git push origin "refs/remotes/upstream/$UPSTREAM_BRANCH:refs/heads/$MIRROR_BRANCH" --force
+              echo "Updated $MIRROR_BRANCH to $UPSTREAM_SHA."
+              echo "mirror_blocked=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "$MIRROR_BRANCH is already up to date ($UPSTREAM_SHA)."
+            echo "mirror_blocked=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          BEHIND_COUNT=$(git rev-list --count "origin/$TARGET_BRANCH..upstream/$UPSTREAM_BRANCH")
+          echo "behind=$BEHIND_COUNT" >> "$GITHUB_OUTPUT"
+          echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+          echo "Fork $TARGET_BRANCH is $BEHIND_COUNT commit(s) behind upstream/$UPSTREAM_BRANCH ($UPSTREAM_SHA)."
+
+      - name: Exit if main is already up to date
+        if: steps.fetch.outputs.behind == '0'
+        run: echo "Fork $TARGET_BRANCH is already up to date with upstream/$UPSTREAM_BRANCH."
+
+      - name: Merge upstream into sync branch
+        id: merge
+        if: steps.fetch.outputs.behind != '0'
+        run: |
+          git checkout -B "$SYNC_BRANCH" "origin/$TARGET_BRANCH"
+
+          if git merge --no-edit --no-ff "upstream/$UPSTREAM_BRANCH" -m "chore: sync upstream $UPSTREAM_BRANCH (${{ steps.fetch.outputs.upstream_sha }})"; then
+            echo "status=clean" >> "$GITHUB_OUTPUT"
+
+            WORKFLOW_CHANGED=$(git diff --name-only "origin/$TARGET_BRANCH..HEAD" -- .github/workflows/ || true)
+            if [ -n "$WORKFLOW_CHANGED" ] && [ "$HAS_SYNC_PAT" != "true" ]; then
+              echo "workflow_blocked=true" >> "$GITHUB_OUTPUT"
+              {
+                echo "workflow_files<<EOF"
+                echo "$WORKFLOW_CHANGED"
+                echo "EOF"
+              } >> "$GITHUB_OUTPUT"
+            else
+              echo "workflow_blocked=false" >> "$GITHUB_OUTPUT"
+            fi
+
+            {
+              echo "commits<<EOF"
+              git log --oneline -n 25 "origin/$TARGET_BRANCH..upstream/$UPSTREAM_BRANCH"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+            git merge --abort || true
+            echo "status=conflict" >> "$GITHUB_OUTPUT"
+            {
+              echo "conflicts<<EOF"
+              echo "$CONFLICTS"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update issue on merge conflict
+        if: steps.fetch.outputs.behind != '0' && steps.merge.outputs.status == 'conflict'
+        env:
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+          UPSTREAM_SHA: ${{ steps.fetch.outputs.upstream_sha }}
+          BEHIND: ${{ steps.fetch.outputs.behind }}
+        run: |
+          BODY=$(cat <<EOF
+          Automatic sync from \`kushagrasinghx/BitChord:main\` (\`$UPSTREAM_SHA\`, $BEHIND new commit(s)) stopped because of merge conflicts. Your \`main\` branch was not modified and none of your BitChord+ changes were overwritten. The clean \`$MIRROR_BRANCH\` branch was still updated when permitted.
+
+          ### Conflicting files
+          \`\`\`text
+          $CONFLICTS
+          \`\`\`
+
+          ### How to resolve
+          \`\`\`bash
+          git fetch origin
+          git checkout main
+          git pull origin main
+          git merge origin/$MIRROR_BRANCH
+          # resolve conflicts, keep BitChord+ changes, then:
+          git commit
+          git push origin main
+          \`\`\`
+          EOF
+          )
+
+          EXISTING=$(gh issue list --state open --search "$CONFLICT_ISSUE_PREFIX in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$CONFLICT_ISSUE_PREFIX merge conflict ($UPSTREAM_SHA)" --body "$BODY"
+          fi
+
+      - name: Open or update issue if workflow files require SYNC_PAT
+        if: steps.fetch.outputs.behind != '0' && steps.merge.outputs.status == 'clean' && steps.merge.outputs.workflow_blocked == 'true'
+        env:
+          WORKFLOW_FILES: ${{ steps.merge.outputs.workflow_files }}
+          UPSTREAM_SHA: ${{ steps.fetch.outputs.upstream_sha }}
+        run: |
+          BODY=$(cat <<EOF
+          Automatic sync from \`kushagrasinghx/BitChord:main\` (\`$UPSTREAM_SHA\`) merged cleanly with no conflicts, but GitHub blocks the default \`GITHUB_TOKEN\` from pushing changes under \`.github/workflows/\`.
+
+          ### Changed workflow files
+          \`\`\`text
+          $WORKFLOW_FILES
+          \`\`\`
+
+          To let future syncs update \`$MIRROR_BRANCH\` and merge workflow changes automatically, add a repository secret named \`SYNC_PAT\` (classic PAT with \`repo\` and \`workflow\` scopes), or merge \`upstream/main\` once manually.
+          EOF
+          )
+
+          EXISTING=$(gh issue list --state open --search "$CONFLICT_ISSUE_PREFIX in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$CONFLICT_ISSUE_PREFIX workflow file update ($UPSTREAM_SHA)" --body "$BODY"
+          fi
+
+      - name: Push sync branch, create PR, and auto-merge
+        if: steps.fetch.outputs.behind != '0' && steps.merge.outputs.status == 'clean' && steps.merge.outputs.workflow_blocked == 'false'
+        env:
+          COMMITS: ${{ steps.merge.outputs.commits }}
+          UPSTREAM_SHA: ${{ steps.fetch.outputs.upstream_sha }}
+          BEHIND: ${{ steps.fetch.outputs.behind }}
+        run: |
+          git push --force-with-lease origin "$SYNC_BRANCH"
+
+          PR_BODY=$(cat <<EOF
+          Automated sync of \`kushagrasinghx/BitChord:main\` (\`$UPSTREAM_SHA\`, $BEHIND commit(s)) into \`$TARGET_BRANCH\`.
+
+          Merged cleanly with no conflicts and all BitChord+ changes preserved. The \`$MIRROR_BRANCH\` mirror branch is also up to date.
+
+          ### Included upstream commits (up to 25)
+          \`\`\`text
+          $COMMITS
+          \`\`\`
+          EOF
+          )
+
+          PR_URL=$(gh pr list --state open --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" --json url --jq '.[0].url // empty')
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh pr create \
+              --base "$TARGET_BRANCH" \
+              --head "$SYNC_BRANCH" \
+              --title "chore: sync upstream main ($UPSTREAM_SHA)" \
+              --body "$PR_BODY")
+          else
+            gh pr edit "$PR_URL" --title "chore: sync upstream main ($UPSTREAM_SHA)" --body "$PR_BODY"
+          fi
+
+          gh pr merge "$PR_URL" --merge --delete-branch
+
+          EXISTING=$(gh issue list --state open --search "$CONFLICT_ISSUE_PREFIX in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "Resolved by clean upstream sync PR: $PR_URL"
+          fi

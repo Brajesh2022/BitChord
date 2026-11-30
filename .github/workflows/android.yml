@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-prod-release:
     runs-on: ubuntu-latest
@@ -26,13 +29,15 @@ jobs:
         echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
         echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
 
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > bitchord-release.jks
-        {
-          echo "storeFile=bitchord-release.jks"
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}"
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
-        } > keystore.properties
+        if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > bitchord-release.jks
+          {
+            echo "storeFile=bitchord-release.jks"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+          } > keystore.properties
+        fi
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
@@ -63,3 +68,45 @@ jobs:
         name: bitchord-tv-prod-release-signed
         path: tv/build/outputs/apk/prod/release/*.apk
         if-no-files-found: error
+
+    - name: Publish Signed GitHub Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        if [ ! -f keystore.properties ]; then
+          echo "Skipping GitHub Release: no signing keystore configured."
+          exit 0
+        fi
+        VER=$(sed -n 's/^extra\["bitchordVersionName"\] = "\(.*\)"/\1/p' build.gradle.kts | head -n 1)
+        SUFFIX=$(sed -n 's/^extra\["bitchordBetaSuffix"\] = "\(.*\)"/\1/p' build.gradle.kts | head -n 1)
+        if [ -n "$SUFFIX" ]; then
+          VER="${VER}-${SUFFIX}"
+        fi
+        TAG="v${VER}"
+        OUT_DIR="release-assets"
+        rm -rf "$OUT_DIR"
+        mkdir -p "$OUT_DIR"
+
+        cp app/build/outputs/apk/prod/release/*universal*.apk "$OUT_DIR/BitChord-${TAG}.apk"
+        cp app/build/outputs/apk/prod/release/*arm64-v8a*.apk "$OUT_DIR/BitChord-${TAG}_arm64-v8a.apk"
+        cp app/build/outputs/apk/prod/release/*armeabi-v7a*.apk "$OUT_DIR/BitChord-${TAG}_armeabi-v7a.apk"
+        cp app/build/outputs/apk/prod/release/*x86_64*.apk "$OUT_DIR/BitChord-${TAG}_x86_64.apk"
+
+        cp tv/build/outputs/apk/prod/release/*universal*.apk "$OUT_DIR/BitChordTV-${TAG}.apk"
+        cp tv/build/outputs/apk/prod/release/*arm64-v8a*.apk "$OUT_DIR/BitChordTV-${TAG}_arm64-v8a.apk"
+        cp tv/build/outputs/apk/prod/release/*armeabi-v7a*.apk "$OUT_DIR/BitChordTV-${TAG}_armeabi-v7a.apk"
+        cp tv/build/outputs/apk/prod/release/*x86_64*.apk "$OUT_DIR/BitChordTV-${TAG}_x86_64.apk"
+
+        WEAR_APK=$(ls wearos/build/outputs/apk/prod/release/*.apk | head -n 1)
+        cp "$WEAR_APK" "$OUT_DIR/BitChordWear-${TAG}.apk"
+
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release upload "$TAG" "$OUT_DIR"/*.apk --clobber
+          gh release edit "$TAG" --target main --title "BitChord+ ${TAG}"
+        else
+          gh release create "$TAG" "$OUT_DIR"/*.apk \
+            --target main \
+            --title "BitChord+ ${TAG}" \
+            --generate-notes
+        fi

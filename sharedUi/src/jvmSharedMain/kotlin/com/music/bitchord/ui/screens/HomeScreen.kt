@@ -11,6 +11,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -80,6 +82,7 @@ import com.music.bitchord.data.model.normalizePinnedHomeShelfKey
 import com.music.bitchord.data.model.orderHomeShelves
 import java.util.Locale
 import com.music.bitchord.data.model.artworkAt
+import com.music.bitchord.playback.canPlayAll
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -161,6 +164,8 @@ fun HomeScreen(
     artworkMotion: Boolean = true,
     /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
+    /** Plays a song shelf as a queue, starting at the tapped track or at the first track when null. */
+    onPlayShelf: ((HomeShelf, ShelfItem?) -> Unit)? = null,
     /** Canonical keys of Home shelves pinned to the top, in display order. */
     pinnedShelves: List<String> = emptyList(),
     /** Called when a user long-presses (or right-clicks on desktop) a shelf header. */
@@ -263,6 +268,7 @@ fun HomeScreen(
                         onMoodClick = onMoodClick,
                         onMoodsShowAll = onMoodsShowAll,
                         onItemClick = onItemClick,
+                        onPlayShelf = onPlayShelf,
                         onItemLongPress = onItemLongPress,
                         currentSong = currentSong,
                         isPlaying = isPlaying,
@@ -306,6 +312,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     reduceAnimation: Boolean,
     onShelfHeaderMenu: ((HomeShelf, String, Boolean) -> Unit)?,
     onItemClick: (ShelfItem, String) -> Unit,
+    onPlayShelf: ((HomeShelf, ShelfItem?) -> Unit)?,
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
     isPlaying: Boolean,
@@ -383,13 +390,25 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
                 },
             )
 
-            val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
+            val openItem: (ShelfItem) -> Unit = { item ->
+                if (item.videoId != null && onPlayShelf != null) {
+                    onPlayShelf(shelf, item)
+                } else {
+                    onItemClick(item, shelf.title)
+                }
+            }
+            val onPlayAll: (() -> Unit)? = if (onPlayShelf != null && shelf.canPlayAll()) {
+                { onPlayShelf(shelf, null) }
+            } else {
+                null
+            }
             // Listen again and Quick picks are lists on the web player, as
             // Recents is here: one pager for all three.
             if (shelf.layout == ShelfLayout.LIST || shelf.isRecentsShelf()) {
                 RecentShelf(
                     shelf = shelf,
                     onItemClick = openItem,
+                    onPlayAll = onPlayAll,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
@@ -403,6 +422,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
                 Shelf(
                     shelf = shelf,
                     onItemClick = openItem,
+                    onPlayAll = onPlayAll,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
@@ -427,6 +447,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
 private fun RecentShelf(
     shelf: HomeShelf,
     onItemClick: (ShelfItem) -> Unit,
+    onPlayAll: (() -> Unit)? = null,
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
     isPlaying: Boolean,
@@ -445,6 +466,7 @@ private fun RecentShelf(
             RecentSectionHeader(
                 title = localizeShelfTitle(shelf.title),
                 subtitle = localizeShelfSubtitle(shelf.subtitle),
+                onPlayAll = onPlayAll,
                 isPinned = isPinned,
                 pinHighlighted = pinHighlighted,
                 headerModifier = headerModifier,
@@ -479,29 +501,37 @@ private fun RecentShelf(
 private fun RecentSectionHeader(
     title: String,
     subtitle: String,
+    onPlayAll: (() -> Unit)? = null,
     isPinned: Boolean = false,
     pinHighlighted: Boolean = false,
     headerModifier: Modifier = Modifier,
 ) {
-    Column(
+    Row(
         modifier = headerModifier
             .fillMaxWidth()
             .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShelfTitleWithPin(
-            title = title,
-            isPinned = isPinned,
-            pinHighlighted = pinHighlighted,
-            maxLines = 1,
-        )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(Modifier.weight(1f)) {
+            ShelfTitleWithPin(
+                title = title,
+                isPinned = isPinned,
+                pinHighlighted = pinHighlighted,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onPlayAll != null) {
+            Spacer(Modifier.width(12.dp))
+            PlayAllPill(onClick = onPlayAll)
         }
     }
 }
@@ -651,6 +681,7 @@ internal fun SectionHeader(
     title: String,
     subtitle: String = "",
     onShowAll: (() -> Unit)? = null,
+    onPlayAll: (() -> Unit)? = null,
     isPinned: Boolean = false,
     pinHighlighted: Boolean = false,
     headerModifier: Modifier = Modifier,
@@ -689,7 +720,40 @@ internal fun SectionHeader(
                     .clickable(onClick = onShowAll)
                     .padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
             )
+        } else if (onPlayAll != null) {
+            Spacer(Modifier.width(12.dp))
+            PlayAllPill(onClick = onPlayAll)
         }
+    }
+}
+
+@Composable
+private fun PlayAllPill(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(
+            imageVector = BitChordIcons.Play,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(11.dp),
+        )
+        Text(
+            text = stringResource(Res.string.play_all),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
     }
 }
 @Composable
@@ -878,6 +942,7 @@ internal fun Shelf(
     leadingCard: (@Composable () -> Unit)? = null,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
+    onPlayAll: (() -> Unit)? = null,
     isPinned: Boolean = false,
     pinHighlighted: Boolean = false,
     headerModifier: Modifier = Modifier,
@@ -893,6 +958,7 @@ internal fun Shelf(
             SectionHeader(
                 title = shelf.title,
                 subtitle = shelf.subtitle,
+                onPlayAll = onPlayAll,
                 isPinned = isPinned,
                 pinHighlighted = pinHighlighted,
                 headerModifier = headerModifier,
