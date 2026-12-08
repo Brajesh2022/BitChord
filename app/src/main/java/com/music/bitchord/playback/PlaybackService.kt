@@ -1,5 +1,6 @@
 package com.music.bitchord.playback
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -1484,7 +1485,7 @@ class PlaybackService : MediaLibraryService() {
                         return@collectLatest
                     }
                     val customIcon = try {
-                        svgUri.takeIf(String::isNotBlank)?.let(::loadCustomNotificationIcon)
+                        if (svgUri.isNotBlank()) loadCustomNotificationIcon(svgUri) else null
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
@@ -2083,6 +2084,7 @@ class PlaybackService : MediaLibraryService() {
             if (icon != PlaybackNotificationIcon.CUSTOM || customIcon == null) {
                 defaultProvider
             } else {
+                val smallIcon = Icon.createWithBitmap(customIcon)
                 object : MediaNotification.Provider {
                     override fun createNotification(
                         mediaSession: MediaSession,
@@ -2091,17 +2093,16 @@ class PlaybackService : MediaLibraryService() {
                         onNotificationChangedCallback: MediaNotification.Provider.Callback,
                     ): MediaNotification {
                         val callback = MediaNotification.Provider.Callback { notification ->
-                            notification.notification.setSmallIcon(Icon.createWithBitmap(customIcon))
-                            onNotificationChangedCallback.onNotificationChanged(notification)
+                            onNotificationChangedCallback.onNotificationChanged(
+                                notification.withSmallIcon(smallIcon),
+                            )
                         }
                         return defaultProvider.createNotification(
                             mediaSession,
                             mediaButtonPreferences,
                             actionFactory,
                             callback,
-                        ).also {
-                            it.notification.setSmallIcon(Icon.createWithBitmap(customIcon))
-                        }
+                        ).withSmallIcon(smallIcon)
                     }
 
                     override fun handleCustomCommand(
@@ -2116,6 +2117,13 @@ class PlaybackService : MediaLibraryService() {
             }
         setMediaNotificationProvider(provider)
         triggerNotificationUpdate()
+    }
+
+    private fun MediaNotification.withSmallIcon(icon: Icon): MediaNotification {
+        val rebuilt = Notification.Builder.recoverBuilder(this@PlaybackService, notification)
+            .setSmallIcon(icon)
+            .build()
+        return MediaNotification(notificationId, rebuilt)
     }
 
     private suspend fun loadCustomNotificationIcon(svgUri: String): Bitmap? = withContext(Dispatchers.IO) {
