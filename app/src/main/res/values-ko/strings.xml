@@ -327,6 +327,9 @@
     <string name="show_nerd_stats">전문가 통계 표시</string>
     <string name="show_nerd_stats_subtitle">플레이어에 코덱, 비트레이트, 샘플 레이트 표시</string>
     <string name="app_icon">앱 아이콘</string>
+    <string name="playback_notification_icon">재생 알림 아이콘</string>
+    <string name="playback_notification_icon_subtitle">알림 아이콘만 바뀝니다. Android에서 앱 이름은 BitChord로 계속 표시될 수 있습니다.</string>
+    <string name="playback_notification_icon_music">음악</string>
     <string name="app_icon_default">기본값</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>

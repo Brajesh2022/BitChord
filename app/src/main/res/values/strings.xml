@@ -354,6 +354,9 @@
     <string name="show_listen_together_button_subtitle">Off, the player shows only the audio output button between lyrics and the queue</string>
     <string name="app_icon">App icon</string>
     <string name="app_icon_default">Default</string>
+    <string name="playback_notification_icon">Playback notification icon</string>
+    <string name="playback_notification_icon_subtitle">Changes the notification icon only. Android may still identify the app as BitChord.</string>
+    <string name="playback_notification_icon_music">Music</string>
     <string name="app_icon_monochrome" translatable="false">Monochrome</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>

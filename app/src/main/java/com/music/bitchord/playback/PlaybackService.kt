@@ -145,6 +145,7 @@ import com.music.bitchord.data.scrobbling.ListenBrainzManager
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
 import com.music.bitchord.data.scrobbling.ScrobbleManager
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.PlaybackNotificationIcon
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.data.settings.permits
@@ -1456,13 +1457,12 @@ class PlaybackService : MediaLibraryService() {
         measuredBitrateCache.clear()
         QualityUpgrade.forgetLastSession()
 
-        setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this)
-                .setChannelId(CHANNEL_ID)
-                .setChannelName(R.string.playback_channel_name)
-                .build()
-                .apply { setSmallIcon(R.drawable.ic_notification_logo) },
-        )
+        setPlaybackNotificationProvider(AppSettings.playbackNotificationIcon.value)
+        scope.launch {
+            AppSettings.playbackNotificationIcon
+                .drop(1)
+                .collectLatest(::setPlaybackNotificationProvider)
+        }
 
         // Both the player screen and notification route their Shuffle command
         // here. Observe its state so either surface's icon follows the queue
@@ -1475,6 +1475,7 @@ class PlaybackService : MediaLibraryService() {
                     (mediaSession?.player as? SessionPlayer)?.onShuffleChanged(enabled)
                 }
         }
+
         // While the watch is the speaker this process serves its audio, and a
         // paused service drops out of the foreground after ten minutes — after
         // which Android may freeze the process mid-stream. Held up for the
@@ -2026,6 +2027,21 @@ class PlaybackService : MediaLibraryService() {
         // whose queue is already restored.
         CastController.ensureStarted(this)
         CastController.attach(castPlayback)
+    }
+
+    private fun setPlaybackNotificationProvider(icon: PlaybackNotificationIcon) {
+        val iconRes = when (icon) {
+            PlaybackNotificationIcon.APP -> R.drawable.ic_notification_logo
+            PlaybackNotificationIcon.MUSIC -> R.drawable.ic_notification_music
+        }
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId(CHANNEL_ID)
+                .setChannelName(R.string.playback_channel_name)
+                .build()
+                .apply { setSmallIcon(iconRes) },
+        )
+        triggerNotificationUpdate()
     }
 
     /**

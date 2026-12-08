@@ -1348,6 +1348,9 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
     <string name="app_icon">Icône de l\'app</string>
+    <string name="playback_notification_icon">Icône de notification de lecture</string>
+    <string name="playback_notification_icon_subtitle">Change uniquement l'icône de notification. Android peut toujours identifier l'application comme BitChord.</string>
+    <string name="playback_notification_icon_music">Musique</string>
     <string name="app_icon_default">Par défaut</string>
     <string name="show_queue_history">Afficher l\'historique de la file</string>
     <string name="show_queue_history_subtitle">Affiche jusqu\'à 25 titres déjà écoutés au-dessus de « En cours de lecture » dans la file</string>

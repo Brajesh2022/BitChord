@@ -139,6 +139,12 @@ enum class ThemeMode(val label: String) {
  */
 enum class AppFont { DEFAULT, LEGACY }
 
+/** Small icon used by the playback notification. */
+enum class PlaybackNotificationIcon {
+    APP,
+    MUSIC,
+}
+
 /**
  * Which of the equaliser's two tabs is driving the sound.
  *
@@ -446,6 +452,7 @@ object AppSettings {
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
+    val playbackNotificationIcon = MutableStateFlow(PlaybackNotificationIcon.APP)
 
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
@@ -1102,6 +1109,12 @@ object AppSettings {
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
+        playbackNotificationIcon.value = runCatching {
+            PlaybackNotificationIcon.valueOf(
+                prefs.getString(KEY_PLAYBACK_NOTIFICATION_ICON, null)
+                    ?: PlaybackNotificationIcon.APP.name,
+            )
+        }.getOrDefault(PlaybackNotificationIcon.APP)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1549,6 +1562,11 @@ object AppSettings {
     fun setAppFont(value: AppFont) {
         appFont.value = value
         prefs.edit().putString(KEY_APP_FONT, value.name).apply()
+    }
+
+    fun setPlaybackNotificationIcon(value: PlaybackNotificationIcon) {
+        playbackNotificationIcon.value = value
+        prefs.edit().putString(KEY_PLAYBACK_NOTIFICATION_ICON, value.name).apply()
     }
 
     fun setReduceAnimation(value: Boolean) {
@@ -2442,6 +2460,7 @@ object AppSettings {
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
+    private const val KEY_PLAYBACK_NOTIFICATION_ICON = "playback_notification_icon"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"

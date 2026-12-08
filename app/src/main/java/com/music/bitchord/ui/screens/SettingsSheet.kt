@@ -172,6 +172,7 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.PlaybackNotificationIcon
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.playback.AudioCache
@@ -272,6 +273,7 @@ fun SettingsScreen(
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
+    val playbackNotificationIcon by AppSettings.playbackNotificationIcon.collectAsStateWithLifecycle()
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
@@ -1134,6 +1136,25 @@ fun SettingsScreen(
                     subtitle = appFont.description(),
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
+                )
+            }
+            val playbackNotificationIconTitle = stringResource(R.string.playback_notification_icon)
+            row(playbackNotificationIconTitle, "notification", "music", "icon") {
+                SettingsRow(
+                    icon = SfIcons.Apps,
+                    title = playbackNotificationIconTitle,
+                    subtitle = stringResource(R.string.playback_notification_icon_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.app_icon_default),
+                        stringResource(R.string.playback_notification_icon_music),
+                    ),
+                    selectedIndex = PlaybackNotificationIcon.entries.indexOf(playbackNotificationIcon),
+                    onSelect = {
+                        AppSettings.setPlaybackNotificationIcon(PlaybackNotificationIcon.entries[it])
+                    },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)

@@ -1319,6 +1319,9 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No hay addons activados. Añade uno en Ajustes → Fuentes.</string>
     <string name="app_icon">Icono de la app</string>
+    <string name="playback_notification_icon">Icono de notificación de reproducción</string>
+    <string name="playback_notification_icon_subtitle">Cambia solo el icono de la notificación. Android aún puede identificar la app como BitChord.</string>
+    <string name="playback_notification_icon_music">Música</string>
     <string name="app_icon_default">Predeterminado</string>
     <string name="show_queue_history">Mostrar historial de la cola</string>
     <string name="show_queue_history_subtitle">Muestra hasta 25 canciones reproducidas antes de «Reproduciendo ahora» en la cola</string>
