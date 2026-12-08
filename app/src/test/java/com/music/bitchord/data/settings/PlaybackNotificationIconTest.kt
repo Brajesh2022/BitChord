@@ -13,27 +13,44 @@ class PlaybackNotificationIconTest {
         isAccessible = true
     }
     private var previousPrefs: Any? = null
-    private var previousIcon = PlaybackNotificationIcon.APP
+    private var previousIcon = PlaybackNotificationIcon.INVERTED
+    private var previousCustomSvgUri = ""
 
     @Before
     fun setUp() {
         previousPrefs = runCatching { prefsField.get(AppSettings) }.getOrNull()
         previousIcon = AppSettings.playbackNotificationIcon.value
+        previousCustomSvgUri = AppSettings.playbackNotificationCustomSvgUri.value
         prefsField.set(AppSettings, fakePreferences())
     }
 
     @After
     fun tearDown() {
         AppSettings.setPlaybackNotificationIcon(previousIcon)
+        AppSettings.setPlaybackNotificationCustomSvgUri(previousCustomSvgUri)
         prefsField.set(AppSettings, previousPrefs)
     }
 
     @Test
     fun selectionUpdatesStateAndPersists() {
-        AppSettings.setPlaybackNotificationIcon(PlaybackNotificationIcon.MUSIC)
+        AppSettings.setPlaybackNotificationIcon(PlaybackNotificationIcon.SPOTIFY)
 
-        assertEquals(PlaybackNotificationIcon.MUSIC, AppSettings.playbackNotificationIcon.value)
-        assertEquals("MUSIC", values["playback_notification_icon"])
+        assertEquals(PlaybackNotificationIcon.SPOTIFY, AppSettings.playbackNotificationIcon.value)
+        assertEquals("SPOTIFY", values["playback_notification_icon"])
+    }
+
+    @Test
+    fun customSvgUriPersists() {
+        AppSettings.setPlaybackNotificationCustomSvgUri("content://icons/custom.svg")
+
+        assertEquals(
+            "content://icons/custom.svg",
+            AppSettings.playbackNotificationCustomSvgUri.value,
+        )
+        assertEquals(
+            "content://icons/custom.svg",
+            values["playback_notification_custom_svg_uri"],
+        )
     }
 
     private fun fakePreferences(): SharedPreferences {

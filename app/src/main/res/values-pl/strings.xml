@@ -1388,8 +1388,12 @@
     <string name="search_addons_none">Brak włączonych dodatków. Dodaj jeden w Ustawienia → Źródła.</string>
     <string name="app_icon">Ikona aplikacji</string>
     <string name="playback_notification_icon">Ikona powiadomienia o odtwarzaniu</string>
-    <string name="playback_notification_icon_subtitle">Zmienia tylko ikonę powiadomienia. Android nadal może wyświetlać aplikację jako BitChord.</string>
-    <string name="playback_notification_icon_music">Muzyka</string>
+    <string name="playback_notification_icon_subtitle">Wybierz odwrócone logo BitChord, Spotify lub własny przezroczysty plik SVG. Android nadal może wyświetlać aplikację jako BitChord.</string>
+    <string name="playback_notification_icon_inverted">Odwrócone BitChord</string>
+    <string name="playback_notification_icon_custom">Własny SVG</string>
+    <string name="playback_notification_icon_custom_hint">Wybierz prosty, przezroczysty plik SVG, aby ikona była czytelna w powiadomieniu.</string>
+    <string name="playback_notification_icon_custom_selected">Wybrano SVG</string>
+    <string name="playback_notification_icon_custom_error">Nie udało się odczytać SVG. Wybierz prawidłowy plik SVG z przezroczystym tłem.</string>
     <string name="app_icon_default">Domyślna</string>
     <string name="show_queue_history">Pokaż historię kolejki</string>
     <string name="show_queue_history_subtitle">Pokazuje do 25 wcześniej odtworzonych utworów nad pozycją „Teraz odtwarzane” w kolejce</string>

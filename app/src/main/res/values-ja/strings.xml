@@ -1326,8 +1326,12 @@
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
     <string name="app_icon">アプリアイコン</string>
     <string name="playback_notification_icon">再生通知のアイコン</string>
-    <string name="playback_notification_icon_subtitle">通知アイコンのみが変わります。Androidではアプリ名がBitChordのまま表示される場合があります。</string>
-    <string name="playback_notification_icon_music">音楽</string>
+    <string name="playback_notification_icon_subtitle">BitChordの反転ロゴ、Spotify、または透明なカスタムSVGを選択します。Androidではアプリ名がBitChordのまま表示される場合があります。</string>
+    <string name="playback_notification_icon_inverted">反転BitChord</string>
+    <string name="playback_notification_icon_custom">カスタムSVG</string>
+    <string name="playback_notification_icon_custom_hint">通知で見やすい、シンプルで透明なSVGを選択してください。</string>
+    <string name="playback_notification_icon_custom_selected">SVGを選択済み</string>
+    <string name="playback_notification_icon_custom_error">SVGを読み込めませんでした。透明な背景の有効なSVGを選択してください。</string>
     <string name="app_icon_default">デフォルト</string>
     <string name="show_queue_history">キューの履歴を表示</string>
     <string name="show_queue_history_subtitle">キューの「再生中」の上に、再生済みの曲を最大25曲表示します</string>

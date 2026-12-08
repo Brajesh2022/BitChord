@@ -1357,8 +1357,12 @@
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
     <string name="app_icon">סמל האפליקציה</string>
     <string name="playback_notification_icon">סמל התראת הפעלה</string>
-    <string name="playback_notification_icon_subtitle">משנה רק את סמל ההתראה. Android עדיין עשוי להציג את האפליקציה בשם BitChord.</string>
-    <string name="playback_notification_icon_music">מוזיקה</string>
+    <string name="playback_notification_icon_subtitle">בחרו בסמל BitChord הפוך, ב-Spotify או בקובץ SVG שקוף בהתאמה אישית. Android עדיין עשוי להציג את האפליקציה בשם BitChord.</string>
+    <string name="playback_notification_icon_inverted">BitChord הפוך</string>
+    <string name="playback_notification_icon_custom">SVG מותאם אישית</string>
+    <string name="playback_notification_icon_custom_hint">בחרו SVG פשוט ושקוף כדי שיוצג היטב בהתראה.</string>
+    <string name="playback_notification_icon_custom_selected">נבחר SVG</string>
+    <string name="playback_notification_icon_custom_error">לא ניתן לקרוא את קובץ ה-SVG. בחרו SVG תקין עם רקע שקוף.</string>
     <string name="app_icon_default">ברירת מחדל</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
     <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>

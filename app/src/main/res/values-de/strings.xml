@@ -1348,8 +1348,12 @@
     <string name="search_addons_none">Es sind keine Addons aktiviert. Füge eines unter Einstellungen → Quellen hinzu.</string>
     <string name="app_icon">App-Symbol</string>
     <string name="playback_notification_icon">Symbol der Wiedergabebenachrichtigung</string>
-    <string name="playback_notification_icon_subtitle">Ändert nur das Benachrichtigungssymbol. Android kann die App weiterhin als BitChord anzeigen.</string>
-    <string name="playback_notification_icon_music">Musik</string>
+    <string name="playback_notification_icon_subtitle">Wähle das invertierte BitChord-Logo, Spotify oder ein transparentes eigenes SVG. Android kann die App weiterhin als BitChord anzeigen.</string>
+    <string name="playback_notification_icon_inverted">Invertiertes BitChord</string>
+    <string name="playback_notification_icon_custom">Eigenes SVG</string>
+    <string name="playback_notification_icon_custom_hint">Wähle ein transparentes, einfaches SVG für gute Sichtbarkeit in der Benachrichtigung.</string>
+    <string name="playback_notification_icon_custom_selected">SVG ausgewählt</string>
+    <string name="playback_notification_icon_custom_error">SVG konnte nicht gelesen werden. Wähle ein gültiges SVG mit transparentem Hintergrund.</string>
     <string name="app_icon_default">Standard</string>
     <string name="show_queue_history">Wiedergabeverlauf anzeigen</string>
     <string name="show_queue_history_subtitle">Bis zu 25 zuletzt gespielte Songs über „Aktuelle Wiedergabe“ in der Warteschlange anzeigen</string>

@@ -1318,8 +1318,12 @@
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
     <string name="app_icon">應用程式圖示</string>
     <string name="playback_notification_icon">播放通知圖示</string>
-    <string name="playback_notification_icon_subtitle">僅變更通知圖示。Android 仍可能將應用程式識別為 BitChord。</string>
-    <string name="playback_notification_icon_music">音樂</string>
+    <string name="playback_notification_icon_subtitle">選擇反色 BitChord 標誌、Spotify 或透明的自訂 SVG。Android 仍可能將應用程式識別為 BitChord。</string>
+    <string name="playback_notification_icon_inverted">反色 BitChord</string>
+    <string name="playback_notification_icon_custom">自訂 SVG</string>
+    <string name="playback_notification_icon_custom_hint">選擇簡單的透明 SVG，讓它在通知中清楚顯示。</string>
+    <string name="playback_notification_icon_custom_selected">已選擇 SVG</string>
+    <string name="playback_notification_icon_custom_error">無法讀取此 SVG。請選擇背景透明的有效 SVG。</string>
     <string name="app_icon_default">預設</string>
     <string name="show_queue_history">顯示佇列記錄</string>
     <string name="show_queue_history_subtitle">在佇列中「正在播放」上方顯示最多 25 首已播放的歌曲</string>

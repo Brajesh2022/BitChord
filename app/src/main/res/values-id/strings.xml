@@ -1325,8 +1325,12 @@
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
     <string name="app_icon">Ikon aplikasi</string>
     <string name="playback_notification_icon">Ikon notifikasi pemutaran</string>
-    <string name="playback_notification_icon_subtitle">Hanya mengubah ikon notifikasi. Android mungkin tetap mengidentifikasi aplikasi sebagai BitChord.</string>
-    <string name="playback_notification_icon_music">Musik</string>
+    <string name="playback_notification_icon_subtitle">Pilih logo BitChord terbalik, Spotify, atau SVG transparan khusus. Android mungkin tetap mengidentifikasi aplikasi sebagai BitChord.</string>
+    <string name="playback_notification_icon_inverted">BitChord terbalik</string>
+    <string name="playback_notification_icon_custom">SVG khusus</string>
+    <string name="playback_notification_icon_custom_hint">Pilih SVG transparan sederhana agar ikon terlihat jelas di notifikasi.</string>
+    <string name="playback_notification_icon_custom_selected">SVG dipilih</string>
+    <string name="playback_notification_icon_custom_error">SVG tidak dapat dibaca. Pilih SVG valid dengan latar transparan.</string>
     <string name="app_icon_default">Default</string>
     <string name="show_queue_history">Tampilkan riwayat antrean</string>
     <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>

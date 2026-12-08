@@ -1287,8 +1287,12 @@
     <string name="search_addons_none">Nessun addon attivo. Aggiungine uno in Impostazioni → Fonti.</string>
     <string name="app_icon">Icona dell’app</string>
     <string name="playback_notification_icon">Icona della notifica di riproduzione</string>
-    <string name="playback_notification_icon_subtitle">Cambia solo l\'icona della notifica. Android potrebbe continuare a identificare l\'app come BitChord.</string>
-    <string name="playback_notification_icon_music">Musica</string>
+    <string name="playback_notification_icon_subtitle">Scegli il logo BitChord invertito, Spotify o un SVG personalizzato trasparente. Android potrebbe continuare a identificare l\'app come BitChord.</string>
+    <string name="playback_notification_icon_inverted">BitChord invertito</string>
+    <string name="playback_notification_icon_custom">SVG personalizzato</string>
+    <string name="playback_notification_icon_custom_hint">Scegli un SVG semplice e trasparente per renderlo ben visibile nella notifica.</string>
+    <string name="playback_notification_icon_custom_selected">SVG selezionato</string>
+    <string name="playback_notification_icon_custom_error">Impossibile leggere l\'SVG. Scegli un SVG valido con sfondo trasparente.</string>
     <string name="app_icon_default">Predefinita</string>
     <string name="show_queue_history">Mostra cronologia della coda</string>
     <string name="show_queue_history_subtitle">Mostra fino a 25 brani riprodotti sopra «In riproduzione» nella coda</string>

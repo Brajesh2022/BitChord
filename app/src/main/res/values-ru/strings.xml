@@ -1380,8 +1380,12 @@
     <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>
     <string name="app_icon">Значок приложения</string>
     <string name="playback_notification_icon">Значок уведомления о воспроизведении</string>
-    <string name="playback_notification_icon_subtitle">Меняется только значок уведомления. Android может по-прежнему указывать приложение как BitChord.</string>
-    <string name="playback_notification_icon_music">Музыка</string>
+    <string name="playback_notification_icon_subtitle">Выберите инвертированный логотип BitChord, Spotify или собственный прозрачный SVG. Android может по-прежнему указывать приложение как BitChord.</string>
+    <string name="playback_notification_icon_inverted">Инвертированный BitChord</string>
+    <string name="playback_notification_icon_custom">Свой SVG</string>
+    <string name="playback_notification_icon_custom_hint">Выберите простой прозрачный SVG, чтобы он хорошо отображался в уведомлении.</string>
+    <string name="playback_notification_icon_custom_selected">SVG выбран</string>
+    <string name="playback_notification_icon_custom_error">Не удалось прочитать SVG. Выберите допустимый SVG с прозрачным фоном.</string>
     <string name="app_icon_default">По умолчанию</string>
     <string name="show_queue_history">Показывать историю очереди</string>
     <string name="show_queue_history_subtitle">Показывать в очереди до 25 ранее прослушанных треков над текущим</string>
