@@ -1314,7 +1314,7 @@
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
     <string name="app_icon">Uygulama simgesi</string>
     <string name="playback_notification_icon">Oynatma bildirimi simgesi</string>
-    <string name="playback_notification_icon_subtitle">Ters BitChord logosunu, Spotify'ı veya şeffaf özel bir SVG'yi seçin. Android uygulamayı BitChord olarak göstermeye devam edebilir.</string>
+    <string name="playback_notification_icon_subtitle">Ters BitChord logosunu, Spotify\'ı veya şeffaf özel bir SVG\'yi seçin. Android uygulamayı BitChord olarak göstermeye devam edebilir.</string>
     <string name="playback_notification_icon_inverted">Ters BitChord</string>
     <string name="playback_notification_icon_custom">Özel SVG</string>
     <string name="playback_notification_icon_custom_hint">Bildirimde net görünmesi için basit ve şeffaf bir SVG seçin.</string>
