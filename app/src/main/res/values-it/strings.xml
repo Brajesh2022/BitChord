@@ -1287,7 +1287,7 @@
     <string name="search_addons_none">Nessun addon attivo. Aggiungine uno in Impostazioni → Fonti.</string>
     <string name="app_icon">Icona dell’app</string>
     <string name="playback_notification_icon">Icona della notifica di riproduzione</string>
-    <string name="playback_notification_icon_subtitle">Cambia solo l'icona della notifica. Android potrebbe continuare a identificare l'app come BitChord.</string>
+    <string name="playback_notification_icon_subtitle">Cambia solo l\'icona della notifica. Android potrebbe continuare a identificare l\'app come BitChord.</string>
     <string name="playback_notification_icon_music">Musica</string>
     <string name="app_icon_default">Predefinita</string>
     <string name="show_queue_history">Mostra cronologia della coda</string>
