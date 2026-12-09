@@ -9,6 +9,7 @@ import android.media.AudioFormat
 import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
@@ -146,6 +147,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
 import com.music.bitchord.ui.components.PillSegmentedControl
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.components.languageDisplayNameRes
@@ -172,11 +176,15 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.PlaybackNotificationIcon
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.stats.Backup
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.player.fullBleedArtworkAvailable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 import java.util.Locale
 
@@ -272,6 +280,8 @@ fun SettingsScreen(
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
+    val playbackNotificationIcon by AppSettings.playbackNotificationIcon.collectAsStateWithLifecycle()
+    val playbackNotificationCustomSvgUri by AppSettings.playbackNotificationCustomSvgUri.collectAsStateWithLifecycle()
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
@@ -358,6 +368,8 @@ fun SettingsScreen(
     var confirmDeleteAutomixModel by remember { mutableStateOf(false) }
     var showPerformanceWarning by remember { mutableStateOf(false) }
     var showPerformanceConfirmation by remember { mutableStateOf(false) }
+    var customNotificationIconError by remember { mutableStateOf(false) }
+    var customNotificationIconLoading by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
 
     val batterySettingsLauncher = rememberLauncherForActivityResult(
@@ -398,6 +410,56 @@ fun SettingsScreen(
                     context.getString(R.string.export_failed, it.message ?: context.getString(R.string.unknown_error))
                 },
             )
+        }
+    }
+    val customNotificationIconPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { source ->
+        if (source == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            customNotificationIconLoading = true
+            customNotificationIconError = false
+            try {
+                val mimeType = context.contentResolver.getType(source)
+                val displayName = context.contentResolver.query(
+                    source,
+                    arrayOf(OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null,
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+                if (
+                    !mimeType.equals("image/svg+xml", ignoreCase = true) &&
+                    !displayName.orEmpty().endsWith(".svg", ignoreCase = true)
+                ) {
+                    throw IllegalArgumentException("The selected file is not an SVG")
+                }
+                val request = ImageRequest.Builder(context)
+                    .data(source)
+                    .size(96)
+                    .allowHardware(false)
+                    .build()
+                val decoded = withContext(Dispatchers.IO) {
+                    SingletonImageLoader.get(context).execute(request)
+                }
+                if (decoded !is SuccessResult) {
+                    throw IllegalArgumentException("The selected SVG could not be decoded")
+                }
+                context.contentResolver.takePersistableUriPermission(
+                    source,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+                AppSettings.setPlaybackNotificationCustomSvgUri(source.toString())
+                AppSettings.setPlaybackNotificationIcon(PlaybackNotificationIcon.CUSTOM)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                customNotificationIconError = true
+            } finally {
+                customNotificationIconLoading = false
+            }
         }
     }
     val importPicker = rememberLauncherForActivityResult(
@@ -1135,6 +1197,55 @@ fun SettingsScreen(
                     value = appFont.localizedLabel(),
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
+            }
+            val playbackNotificationIconTitle = stringResource(R.string.playback_notification_icon)
+            row(playbackNotificationIconTitle, "notification", "music", "icon", "svg", "spotify") {
+                SettingsRow(
+                    icon = SfIcons.Apps,
+                    title = playbackNotificationIconTitle,
+                    subtitle = stringResource(R.string.playback_notification_icon_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.app_icon_default),
+                        stringResource(R.string.spotify),
+                        stringResource(R.string.playback_notification_icon_youtube_music),
+                        stringResource(R.string.playback_notification_icon_custom),
+                    ),
+                    selectedIndex = PlaybackNotificationIcon.entries.indexOf(playbackNotificationIcon),
+                    onSelect = {
+                        val selected = PlaybackNotificationIcon.entries[it]
+                        if (
+                            selected == PlaybackNotificationIcon.CUSTOM &&
+                            playbackNotificationCustomSvgUri.isBlank()
+                        ) {
+                            customNotificationIconError = false
+                            AppSettings.setPlaybackNotificationIcon(selected)
+                            customNotificationIconPicker.launch(arrayOf("image/svg+xml"))
+                        } else {
+                            customNotificationIconError = false
+                            AppSettings.setPlaybackNotificationIcon(selected)
+                        }
+                    },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+                if (playbackNotificationIcon == PlaybackNotificationIcon.CUSTOM) {
+                    SettingsRow(
+                        icon = SfIcons.Apps,
+                        title = stringResource(R.string.choose_file),
+                        subtitle = stringResource(
+                            if (customNotificationIconError) {
+                                R.string.playback_notification_icon_custom_error
+                            } else {
+                                R.string.playback_notification_icon_custom_hint
+                            },
+                        ),
+                        value = if (playbackNotificationCustomSvgUri.isBlank()) null
+                        else stringResource(R.string.playback_notification_icon_custom_selected),
+                        enabled = !customNotificationIconLoading,
+                        onClick = { customNotificationIconPicker.launch(arrayOf("image/svg+xml")) },
+                    )
+                }
             }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)
             row(reduceAnimationTitle, "motion") {

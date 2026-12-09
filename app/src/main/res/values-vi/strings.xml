@@ -1264,6 +1264,13 @@
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Chưa bật addon nào. Hãy thêm một addon trong Cài đặt → Nguồn.</string>
     <string name="app_icon">Biểu tượng ứng dụng</string>
+    <string name="playback_notification_icon">Biểu tượng thông báo phát nhạc</string>
+    <string name="playback_notification_icon_subtitle">Chọn biểu tượng mặc định, Spotify, YouTube Music hoặc SVG trong suốt tùy chỉnh. Android vẫn có thể nhận diện ứng dụng là BitChord.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">SVG tùy chỉnh</string>
+    <string name="playback_notification_icon_custom_hint">Chọn SVG đơn giản có nền trong suốt để biểu tượng hiển thị rõ trong thông báo.</string>
+    <string name="playback_notification_icon_custom_selected">Đã chọn SVG</string>
+    <string name="playback_notification_icon_custom_error">Không thể đọc SVG. Hãy chọn SVG hợp lệ có nền trong suốt.</string>
     <string name="app_icon_default">Mặc định</string>
     <string name="show_queue_history">Hiện lịch sử hàng đợi</string>
     <string name="show_queue_history_subtitle">Hiện tối đa 25 bài đã phát phía trên “Đang phát” trong hàng đợi</string>

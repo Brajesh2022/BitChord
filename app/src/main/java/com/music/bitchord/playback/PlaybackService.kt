@@ -1,8 +1,17 @@
 package com.music.bitchord.playback
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.RectF
+import android.graphics.drawable.Icon
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -62,6 +71,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.MediaNotification
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
@@ -75,6 +85,11 @@ import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import kotlinx.coroutines.guava.future
 import com.music.bitchord.playback.audio.DspChain
 import com.music.bitchord.playback.cast.CastController
@@ -146,6 +161,7 @@ import com.music.bitchord.data.scrobbling.ListenBrainzManager
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
 import com.music.bitchord.data.scrobbling.ScrobbleManager
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.PlaybackNotificationIcon
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.data.settings.permits
@@ -165,6 +181,7 @@ import com.music.bitchord.widget.MediaWidgetSnapshot
 import com.music.bitchord.wear.WearBridge
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -188,6 +205,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.min
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -196,7 +214,6 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.roundToInt
 import kotlin.random.Random
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import java.util.Locale
 import java.util.UUID
@@ -1457,13 +1474,33 @@ class PlaybackService : MediaLibraryService() {
         measuredBitrateCache.clear()
         QualityUpgrade.forgetLastSession()
 
-        setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this)
-                .setChannelId(CHANNEL_ID)
-                .setChannelName(R.string.playback_channel_name)
-                .build()
-                .apply { setSmallIcon(R.drawable.ic_notification_logo) },
-        )
+        setPlaybackNotificationProvider(PlaybackNotificationIcon.DEFAULT)
+        scope.launch {
+            combine(
+                AppSettings.playbackNotificationIcon,
+                AppSettings.playbackNotificationCustomSvgUri,
+            ) { icon, svgUri -> icon to svgUri }
+                .collectLatest { (icon, svgUri) ->
+                    if (icon != PlaybackNotificationIcon.CUSTOM) {
+                        setPlaybackNotificationProvider(icon)
+                        return@collectLatest
+                    }
+                    val customIcon = try {
+                        if (svgUri.isNotBlank()) loadCustomNotificationIcon(svgUri) else null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        Log.e("BitChord", "Could not load custom playback notification SVG", failure)
+                        null
+                    }
+                    if (customIcon == null) {
+                        Log.e("BitChord", "Custom playback notification SVG is unavailable; using the default icon")
+                        setPlaybackNotificationProvider(PlaybackNotificationIcon.DEFAULT)
+                    } else {
+                        setPlaybackNotificationProvider(PlaybackNotificationIcon.CUSTOM, customIcon)
+                    }
+                }
+        }
 
         // Both the player screen and notification route their Shuffle command
         // here. Observe its state so either surface's icon follows the queue
@@ -1476,6 +1513,7 @@ class PlaybackService : MediaLibraryService() {
                     (mediaSession?.player as? SessionPlayer)?.onShuffleChanged(enabled)
                 }
         }
+
         // While the watch is the speaker this process serves its audio, and a
         // paused service drops out of the foreground after ten minutes — after
         // which Android may freeze the process mid-stream. Held up for the
@@ -2027,6 +2065,93 @@ class PlaybackService : MediaLibraryService() {
         // whose queue is already restored.
         CastController.ensureStarted(this)
         CastController.attach(castPlayback)
+    }
+
+    private fun setPlaybackNotificationProvider(
+        icon: PlaybackNotificationIcon,
+        customIcon: Bitmap? = null,
+    ) {
+        val iconRes = when (icon) {
+            PlaybackNotificationIcon.DEFAULT -> R.drawable.ic_notification_logo
+            PlaybackNotificationIcon.SPOTIFY -> R.drawable.ic_notification_spotify
+            PlaybackNotificationIcon.YOUTUBE_MUSIC -> R.drawable.ic_notification_youtube_music
+            PlaybackNotificationIcon.CUSTOM -> R.drawable.ic_notification_logo
+        }
+        val defaultProvider = DefaultMediaNotificationProvider.Builder(this)
+            .setChannelId(CHANNEL_ID)
+            .setChannelName(R.string.playback_channel_name)
+            .build()
+            .apply { setSmallIcon(iconRes) }
+        val provider: MediaNotification.Provider =
+            if (icon != PlaybackNotificationIcon.CUSTOM || customIcon == null) {
+                defaultProvider
+            } else {
+                val smallIcon = Icon.createWithBitmap(customIcon)
+                object : MediaNotification.Provider {
+                    override fun createNotification(
+                        mediaSession: MediaSession,
+                        mediaButtonPreferences: ImmutableList<CommandButton>,
+                        actionFactory: MediaNotification.ActionFactory,
+                        onNotificationChangedCallback: MediaNotification.Provider.Callback,
+                    ): MediaNotification {
+                        val callback = MediaNotification.Provider.Callback { notification ->
+                            onNotificationChangedCallback.onNotificationChanged(
+                                notification.withSmallIcon(smallIcon),
+                            )
+                        }
+                        return defaultProvider.createNotification(
+                            mediaSession,
+                            mediaButtonPreferences,
+                            actionFactory,
+                            callback,
+                        ).withSmallIcon(smallIcon)
+                    }
+
+                    override fun handleCustomCommand(
+                        session: MediaSession,
+                        action: String,
+                        extras: Bundle,
+                    ): Boolean = defaultProvider.handleCustomCommand(session, action, extras)
+
+                    override fun getNotificationChannelInfo(): MediaNotification.Provider.NotificationChannelInfo =
+                        defaultProvider.getNotificationChannelInfo()
+                }
+            }
+        setMediaNotificationProvider(provider)
+        triggerNotificationUpdate()
+    }
+
+    private fun MediaNotification.withSmallIcon(icon: Icon): MediaNotification {
+        val rebuilt = Notification.Builder.recoverBuilder(this@PlaybackService, notification)
+            .setSmallIcon(icon)
+            .build()
+        return MediaNotification(notificationId, rebuilt)
+    }
+
+    private suspend fun loadCustomNotificationIcon(svgUri: String): Bitmap? = withContext(Dispatchers.IO) {
+        val request = ImageRequest.Builder(this@PlaybackService)
+            .data(Uri.parse(svgUri))
+            .size(96)
+            .allowHardware(false)
+            .build()
+        val decoded = SingletonImageLoader.get(this@PlaybackService).execute(request)
+        val source = (decoded as? SuccessResult)?.image?.toBitmap() ?: return@withContext null
+        val outputSize = 96
+        val output = Bitmap.createBitmap(outputSize, outputSize, Bitmap.Config.ARGB_8888)
+        val scale = min(outputSize.toFloat() / source.width, outputSize.toFloat() / source.height)
+        val width = source.width * scale
+        val height = source.height * scale
+        val destination = RectF(
+            (outputSize - width) / 2f,
+            (outputSize - height) / 2f,
+            (outputSize + width) / 2f,
+            (outputSize + height) / 2f,
+        )
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
+        }
+        Canvas(output).drawBitmap(source, null, destination, paint)
+        output
     }
 
     /**

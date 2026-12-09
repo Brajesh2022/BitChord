@@ -1347,6 +1347,13 @@
     <string name="search_source_addons">ऐडऑन</string>
     <string name="search_addons_none">कोई ऐडऑन चालू नहीं है। सेटिंग → स्रोत में जाकर एक जोड़ें।</string>
     <string name="app_icon">ऐप आइकन</string>
+    <string name="playback_notification_icon">प्लेबैक नोटिफ़िकेशन आइकन</string>
+    <string name="playback_notification_icon_subtitle">डिफ़ॉल्ट आइकन, Spotify, YouTube Music या पारदर्शी कस्टम SVG चुनें। Android ऐप को BitChord के रूप में दिखा सकता है।</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">कस्टम SVG</string>
+    <string name="playback_notification_icon_custom_hint">नोटिफ़िकेशन में बेहतर दृश्यता के लिए सरल पारदर्शी SVG चुनें।</string>
+    <string name="playback_notification_icon_custom_selected">SVG चुना गया</string>
+    <string name="playback_notification_icon_custom_error">SVG पढ़ा नहीं जा सका। पारदर्शी बैकग्राउंड वाला मान्य SVG चुनें।</string>
     <string name="app_icon_default">डिफ़ॉल्ट</string>
     <string name="show_queue_history">कतार का इतिहास दिखाएँ</string>
     <string name="show_queue_history_subtitle">कतार में “अभी चल रहा है” के ऊपर पहले चले 25 तक गाने दिखाएँ</string>

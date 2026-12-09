@@ -1313,6 +1313,13 @@
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
     <string name="app_icon">Uygulama simgesi</string>
+    <string name="playback_notification_icon">Oynatma bildirimi simgesi</string>
+    <string name="playback_notification_icon_subtitle">Varsayılan simgeyi, Spotify\'ı, YouTube Music\'i veya şeffaf özel bir SVG\'yi seçin. Android uygulamayı BitChord olarak göstermeye devam edebilir.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">Özel SVG</string>
+    <string name="playback_notification_icon_custom_hint">Bildirimde net görünmesi için basit ve şeffaf bir SVG seçin.</string>
+    <string name="playback_notification_icon_custom_selected">SVG seçildi</string>
+    <string name="playback_notification_icon_custom_error">SVG okunamadı. Şeffaf arka planlı geçerli bir SVG seçin.</string>
     <string name="app_icon_default">Varsayılan</string>
     <string name="show_queue_history">Sıra geçmişini göster</string>
     <string name="show_queue_history_subtitle">Sırada “Şimdi çalıyor” öğesinin üstünde daha önce çalınan en fazla 25 şarkıyı gösterir</string>

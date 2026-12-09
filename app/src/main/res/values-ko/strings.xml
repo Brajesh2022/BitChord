@@ -327,6 +327,13 @@
     <string name="show_nerd_stats">전문가 통계 표시</string>
     <string name="show_nerd_stats_subtitle">플레이어에 코덱, 비트레이트, 샘플 레이트 표시</string>
     <string name="app_icon">앱 아이콘</string>
+    <string name="playback_notification_icon">재생 알림 아이콘</string>
+    <string name="playback_notification_icon_subtitle">기본 아이콘, Spotify, YouTube Music 또는 투명한 사용자 지정 SVG를 선택하세요. Android에서 앱 이름은 BitChord로 계속 표시될 수 있습니다.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">사용자 지정 SVG</string>
+    <string name="playback_notification_icon_custom_hint">알림에서 잘 보이도록 단순하고 투명한 SVG를 선택하세요.</string>
+    <string name="playback_notification_icon_custom_selected">SVG 선택됨</string>
+    <string name="playback_notification_icon_custom_error">SVG를 읽을 수 없습니다. 배경이 투명한 올바른 SVG를 선택하세요.</string>
     <string name="app_icon_default">기본값</string>
     <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
     <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>

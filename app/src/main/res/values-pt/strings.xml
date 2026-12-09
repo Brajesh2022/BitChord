@@ -1352,6 +1352,13 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">Nenhum addon ativado. Adicione um em Configurações → Fontes.</string>
     <string name="app_icon">Ícone do app</string>
+    <string name="playback_notification_icon">Ícone da notificação de reprodução</string>
+    <string name="playback_notification_icon_subtitle">Escolha o ícone padrão, Spotify, YouTube Music ou um SVG transparente personalizado. O Android ainda pode identificar o app como BitChord.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">SVG personalizado</string>
+    <string name="playback_notification_icon_custom_hint">Escolha um SVG transparente e simples para facilitar a visualização na notificação.</string>
+    <string name="playback_notification_icon_custom_selected">SVG selecionado</string>
+    <string name="playback_notification_icon_custom_error">Não foi possível ler o SVG. Escolha um SVG válido com fundo transparente.</string>
     <string name="app_icon_default">Padrão</string>
     <string name="show_queue_history">Mostrar histórico da fila</string>
     <string name="show_queue_history_subtitle">Mostra até 25 músicas já tocadas acima de «Tocando agora» na fila</string>

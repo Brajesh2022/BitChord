@@ -1329,6 +1329,13 @@
     <string name="spotify_use_spdc_token">使用 sp_dc 權杖</string>
     <string name="korean">韓語</string>
     <string name="app_icon">應用程式圖示</string>
+    <string name="playback_notification_icon">播放通知圖示</string>
+    <string name="playback_notification_icon_subtitle">選擇預設圖示、Spotify、YouTube Music 或透明的自訂 SVG。Android 仍可能將應用程式識別為 BitChord。</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
+    <string name="playback_notification_icon_custom">自訂 SVG</string>
+    <string name="playback_notification_icon_custom_hint">選擇簡單的透明 SVG，讓它在通知中清楚顯示。</string>
+    <string name="playback_notification_icon_custom_selected">已選擇 SVG</string>
+    <string name="playback_notification_icon_custom_error">無法讀取此 SVG。請選擇背景透明的有效 SVG。</string>
     <string name="app_icon_default">預設</string>
     <string name="progressive_blur">漸進模糊</string>
     <string name="glass_performance">提升玻璃效能</string>
