@@ -1319,8 +1319,8 @@
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
     <string name="app_icon">应用图标</string>
     <string name="playback_notification_icon">播放通知图标</string>
-    <string name="playback_notification_icon_subtitle">选择反色 BitChord 标志、Spotify 或透明的自定义 SVG。Android 仍可能将应用标识为 BitChord。</string>
-    <string name="playback_notification_icon_inverted">反色 BitChord</string>
+    <string name="playback_notification_icon_subtitle">选择默认图标、Spotify、YouTube Music 或透明的自定义 SVG。Android 仍可能将应用标识为 BitChord。</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">自定义 SVG</string>
     <string name="playback_notification_icon_custom_hint">选择简单的透明 SVG，以便在通知中清晰显示。</string>
     <string name="playback_notification_icon_custom_selected">已选择 SVG</string>

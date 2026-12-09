@@ -1348,8 +1348,8 @@
     <string name="search_addons_none">कोई ऐडऑन चालू नहीं है। सेटिंग → स्रोत में जाकर एक जोड़ें।</string>
     <string name="app_icon">ऐप आइकन</string>
     <string name="playback_notification_icon">प्लेबैक नोटिफ़िकेशन आइकन</string>
-    <string name="playback_notification_icon_subtitle">BitChord का उलटा लोगो, Spotify या पारदर्शी कस्टम SVG चुनें। Android ऐप को BitChord के रूप में दिखा सकता है।</string>
-    <string name="playback_notification_icon_inverted">उलटा BitChord</string>
+    <string name="playback_notification_icon_subtitle">डिफ़ॉल्ट आइकन, Spotify, YouTube Music या पारदर्शी कस्टम SVG चुनें। Android ऐप को BitChord के रूप में दिखा सकता है।</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">कस्टम SVG</string>
     <string name="playback_notification_icon_custom_hint">नोटिफ़िकेशन में बेहतर दृश्यता के लिए सरल पारदर्शी SVG चुनें।</string>
     <string name="playback_notification_icon_custom_selected">SVG चुना गया</string>

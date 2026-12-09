@@ -1473,7 +1473,7 @@ class PlaybackService : MediaLibraryService() {
         measuredBitrateCache.clear()
         QualityUpgrade.forgetLastSession()
 
-        setPlaybackNotificationProvider(PlaybackNotificationIcon.INVERTED)
+        setPlaybackNotificationProvider(PlaybackNotificationIcon.DEFAULT)
         scope.launch {
             combine(
                 AppSettings.playbackNotificationIcon,
@@ -1493,8 +1493,8 @@ class PlaybackService : MediaLibraryService() {
                         null
                     }
                     if (customIcon == null) {
-                        Log.e("BitChord", "Custom playback notification SVG is unavailable; using inverted BitChord icon")
-                        setPlaybackNotificationProvider(PlaybackNotificationIcon.INVERTED)
+                        Log.e("BitChord", "Custom playback notification SVG is unavailable; using the default icon")
+                        setPlaybackNotificationProvider(PlaybackNotificationIcon.DEFAULT)
                     } else {
                         setPlaybackNotificationProvider(PlaybackNotificationIcon.CUSTOM, customIcon)
                     }
@@ -2071,9 +2071,10 @@ class PlaybackService : MediaLibraryService() {
         customIcon: Bitmap? = null,
     ) {
         val iconRes = when (icon) {
-            PlaybackNotificationIcon.INVERTED -> R.drawable.ic_notification_logo_inverted
+            PlaybackNotificationIcon.DEFAULT -> R.drawable.ic_notification_logo
             PlaybackNotificationIcon.SPOTIFY -> R.drawable.ic_notification_spotify
-            PlaybackNotificationIcon.CUSTOM -> R.drawable.ic_notification_logo_inverted
+            PlaybackNotificationIcon.YOUTUBE_MUSIC -> R.drawable.ic_notification_youtube_music
+            PlaybackNotificationIcon.CUSTOM -> R.drawable.ic_notification_logo
         }
         val defaultProvider = DefaultMediaNotificationProvider.Builder(this)
             .setChannelId(CHANNEL_ID)

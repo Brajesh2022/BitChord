@@ -141,8 +141,9 @@ enum class AppFont { DEFAULT, LEGACY }
 
 /** Small icon used by the playback notification. */
 enum class PlaybackNotificationIcon {
-    INVERTED,
+    DEFAULT,
     SPOTIFY,
+    YOUTUBE_MUSIC,
     CUSTOM,
 }
 
@@ -453,7 +454,7 @@ object AppSettings {
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
-    val playbackNotificationIcon = MutableStateFlow(PlaybackNotificationIcon.INVERTED)
+    val playbackNotificationIcon = MutableStateFlow(PlaybackNotificationIcon.DEFAULT)
     val playbackNotificationCustomSvgUri = MutableStateFlow("")
 
     /** Keep playing similar music once the queue runs out. */
@@ -1113,8 +1114,9 @@ object AppSettings {
         }.getOrDefault(AppFont.DEFAULT)
         playbackNotificationIcon.value = when (prefs.getString(KEY_PLAYBACK_NOTIFICATION_ICON, null)) {
             PlaybackNotificationIcon.SPOTIFY.name -> PlaybackNotificationIcon.SPOTIFY
+            PlaybackNotificationIcon.YOUTUBE_MUSIC.name -> PlaybackNotificationIcon.YOUTUBE_MUSIC
             PlaybackNotificationIcon.CUSTOM.name -> PlaybackNotificationIcon.CUSTOM
-            else -> PlaybackNotificationIcon.INVERTED
+            else -> PlaybackNotificationIcon.DEFAULT
         }
         playbackNotificationCustomSvgUri.value =
             prefs.getString(KEY_PLAYBACK_NOTIFICATION_CUSTOM_SVG_URI, null).orEmpty()

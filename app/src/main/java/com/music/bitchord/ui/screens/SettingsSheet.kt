@@ -1207,8 +1207,9 @@ fun SettingsScreen(
                 )
                 SegmentedControl(
                     options = listOf(
-                        stringResource(R.string.playback_notification_icon_inverted),
+                        stringResource(R.string.app_icon_default),
                         stringResource(R.string.spotify),
+                        stringResource(R.string.playback_notification_icon_youtube_music),
                         stringResource(R.string.playback_notification_icon_custom),
                     ),
                     selectedIndex = PlaybackNotificationIcon.entries.indexOf(playbackNotificationIcon),

@@ -1353,8 +1353,8 @@
     <string name="search_addons_none">Nenhum addon ativado. Adicione um em Configurações → Fontes.</string>
     <string name="app_icon">Ícone do app</string>
     <string name="playback_notification_icon">Ícone da notificação de reprodução</string>
-    <string name="playback_notification_icon_subtitle">Escolha o logotipo invertido do BitChord, Spotify ou um SVG transparente personalizado. O Android ainda pode identificar o app como BitChord.</string>
-    <string name="playback_notification_icon_inverted">BitChord invertido</string>
+    <string name="playback_notification_icon_subtitle">Escolha o ícone padrão, Spotify, YouTube Music ou um SVG transparente personalizado. O Android ainda pode identificar o app como BitChord.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">SVG personalizado</string>
     <string name="playback_notification_icon_custom_hint">Escolha um SVG transparente e simples para facilitar a visualização na notificação.</string>
     <string name="playback_notification_icon_custom_selected">SVG selecionado</string>

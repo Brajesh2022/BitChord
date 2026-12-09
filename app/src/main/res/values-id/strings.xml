@@ -1325,8 +1325,8 @@
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
     <string name="app_icon">Ikon aplikasi</string>
     <string name="playback_notification_icon">Ikon notifikasi pemutaran</string>
-    <string name="playback_notification_icon_subtitle">Pilih logo BitChord terbalik, Spotify, atau SVG transparan khusus. Android mungkin tetap mengidentifikasi aplikasi sebagai BitChord.</string>
-    <string name="playback_notification_icon_inverted">BitChord terbalik</string>
+    <string name="playback_notification_icon_subtitle">Pilih ikon default, Spotify, YouTube Music, atau SVG transparan khusus. Android mungkin tetap mengidentifikasi aplikasi sebagai BitChord.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">SVG khusus</string>
     <string name="playback_notification_icon_custom_hint">Pilih SVG transparan sederhana agar ikon terlihat jelas di notifikasi.</string>
     <string name="playback_notification_icon_custom_selected">SVG dipilih</string>

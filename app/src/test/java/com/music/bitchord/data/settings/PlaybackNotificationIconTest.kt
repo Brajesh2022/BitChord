@@ -13,7 +13,7 @@ class PlaybackNotificationIconTest {
         isAccessible = true
     }
     private var previousPrefs: Any? = null
-    private var previousIcon = PlaybackNotificationIcon.INVERTED
+    private var previousIcon = PlaybackNotificationIcon.DEFAULT
     private var previousCustomSvgUri = ""
 
     @Before
@@ -37,6 +37,14 @@ class PlaybackNotificationIconTest {
 
         assertEquals(PlaybackNotificationIcon.SPOTIFY, AppSettings.playbackNotificationIcon.value)
         assertEquals("SPOTIFY", values["playback_notification_icon"])
+    }
+
+    @Test
+    fun youtubeMusicSelectionPersists() {
+        AppSettings.setPlaybackNotificationIcon(PlaybackNotificationIcon.YOUTUBE_MUSIC)
+
+        assertEquals(PlaybackNotificationIcon.YOUTUBE_MUSIC, AppSettings.playbackNotificationIcon.value)
+        assertEquals("YOUTUBE_MUSIC", values["playback_notification_icon"])
     }
 
     @Test

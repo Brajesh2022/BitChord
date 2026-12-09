@@ -355,8 +355,8 @@
     <string name="app_icon">App icon</string>
     <string name="app_icon_default">Default</string>
     <string name="playback_notification_icon">Playback notification icon</string>
-    <string name="playback_notification_icon_subtitle">Choose inverted BitChord, Spotify, or a transparent custom SVG. Android may still identify the app as BitChord.</string>
-    <string name="playback_notification_icon_inverted">Inverted BitChord</string>
+    <string name="playback_notification_icon_subtitle">Choose Default, Spotify, YouTube Music, or a transparent custom SVG. Android may still identify the app as BitChord.</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">Custom SVG</string>
     <string name="playback_notification_icon_custom_hint">Choose a transparent SVG with a simple mark for best notification visibility.</string>
     <string name="playback_notification_icon_custom_selected">SVG selected</string>

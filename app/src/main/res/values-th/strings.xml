@@ -1331,8 +1331,8 @@
     <string name="search_addons_none">ยังไม่ได้เปิดใช้แอดออน เพิ่มได้ที่ การตั้งค่า → แหล่งที่มา</string>
     <string name="app_icon">ไอคอนแอป</string>
     <string name="playback_notification_icon">ไอคอนการแจ้งเตือนการเล่น</string>
-    <string name="playback_notification_icon_subtitle">เลือกโลโก้ BitChord แบบกลับสี, Spotify หรือไฟล์ SVG โปร่งใสที่กำหนดเอง Android อาจยังแสดงชื่อแอปเป็น BitChord</string>
-    <string name="playback_notification_icon_inverted">BitChord กลับสี</string>
+    <string name="playback_notification_icon_subtitle">เลือกไอคอนเริ่มต้น, Spotify, YouTube Music หรือไฟล์ SVG โปร่งใสที่กำหนดเอง Android อาจยังแสดงชื่อแอปเป็น BitChord</string>
+    <string name="playback_notification_icon_youtube_music">YouTube Music</string>
     <string name="playback_notification_icon_custom">SVG กำหนดเอง</string>
     <string name="playback_notification_icon_custom_hint">เลือก SVG โปร่งใสแบบเรียบง่ายเพื่อให้มองเห็นชัดในการแจ้งเตือน</string>
     <string name="playback_notification_icon_custom_selected">เลือก SVG แล้ว</string>
